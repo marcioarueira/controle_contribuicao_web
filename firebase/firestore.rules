@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// =====================================================================
+// Controle de Contribuição — Regras de segurança (Firestore / Plano Spark)
+// =====================================================================
+// Como usar:
+// 1. No Firebase Console, abra "Firestore Database" -> "Regras" (Rules)
+// 2. Cole todo este conteúdo e clique em "Publicar" (Publish)
+// 3. Crie o primeiro responsável em "Authentication" -> "Users"
+// 4. Em "Firestore Database" -> "Dados", crie a coleção:
+//      membros_autorizados
+//    com ID do documento = UID do usuário (copiado da aba Authentication)
+//    e os campos:
+//      email: "seu-email@exemplo.com" (string)
+//      nome:  "Responsável Principal" (string)
+//      papel: "admin"                 (string: "admin" ou "leitura")
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberDoc() {
+      return get(/databases/$(database)/documents/membros_autorizados/$(request.auth.uid));
+    }
+
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/membros_autorizados/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isMember() && memberDoc().data.papel == 'admin';
+    }
+
+    // Membros autorizados: usuário lê o próprio doc; admin lê todos.
+    // Escrita feita pelo Firebase Console (maior segurança).
+    match /membros_autorizados/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Configurações gerais (documento único: config/padrao)
+    match /config/{docId} {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        && request.resource.data.valorPadrao is number
+        && request.resource.data.valorPadrao >= 0;
+    }
+
+    // Alunos (com graduação e data de nascimento)
+    match /alunos/{alunoId} {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.status in ['ativo', 'sem_participacao', 'inativo'];
+      allow delete: if isAdmin();
+    }
+
+    // Pagamentos: o app usa ID determinístico `${alunoId}_${mes}`
+    // para impedir duplicidade mesmo com lançamentos simultâneos!
+    match /pagamentos/{pagId} {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        && request.resource.data.alunoId is string
+        && request.resource.data.mes is string
+        && request.resource.data.mes.matches('^\\d{4}-\\d{2}$')
+        && request.resource.data.valor is number
+        && request.resource.data.valor >= 0
+        && request.resource.data.forma in ['pix', 'dinheiro', 'transferencia', 'cartao', 'outro'];
+      allow delete: if isAdmin();
+    }
+
+    // Auditoria: somente inserção (append-only) para rastreabilidade real
+    match /auditoria/{auditId} {
+      allow read: if isMember();
+      allow create: if isAdmin()
+        && request.resource.data.acao is string
+        && request.resource.data.resumo is string;
+      allow update, delete: if false;
+    }
+  }
+}

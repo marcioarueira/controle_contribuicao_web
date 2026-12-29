@@ -1,0 +1,16 @@
+# Firebase local config & cache
+.firebaserc
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Sistema operacional / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Backups locais exportados
+backup-contribuicao*.json

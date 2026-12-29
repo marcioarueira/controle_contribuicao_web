@@ -1,0 +1,3729 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Controle de Contribuição mensal com painel de visibilidade, gestão de alunos, histórico de pagamentos, quadro para WhatsApp e trilha de auditoria.">
+<meta name="theme-color" content="#13202c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Contribuição">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<title>Controle de Contribuição</title>
+<style>
+:root{
+  --bg:#f2f5f8;
+  --surface:#ffffff;
+  --surface-alt:#f8fafc;
+  --border:#dde3ea;
+  --border-strong:#c6cfd9;
+  --text:#15202b;
+  --muted:#5c6b7a;
+  --header:#13202c;
+  --header-2:#1d3042;
+  --primary:#16804b;
+  --primary-hover:#11673c;
+  --primary-soft:#e6f6ee;
+  --accent:#2563eb;
+  --accent-soft:#e8f0fe;
+  --warn:#b45309;
+  --warn-soft:#fef3c7;
+  --danger:#c81e1e;
+  --danger-hover:#a51818;
+  --danger-soft:#fee2e2;
+  --slate:#475569;
+  --slate-soft:#e9eef4;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+  --shadow-lg:0 12px 32px rgba(15,23,42,.18);
+  --radius:12px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* Header */
+header.topbar{
+  background:linear-gradient(135deg,var(--header) 0%,var(--header-2) 100%);
+  color:#fff;
+  padding:14px 20px;
+  box-shadow:0 2px 10px rgba(0,0,0,.14);
+}
+.topbar-inner{
+  max-width:1280px;
+  margin:0 auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(255,255,255,.12);
+  display:grid;place-items:center;font-size:20px;flex-shrink:0;
+}
+.brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.brand-sub{font-size:12px;color:#c7d4e2;margin-top:2px}
+.topbar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.month-nav{
+  display:inline-flex;align-items:center;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--radius-sm);
+  padding:2px;
+  gap:2px;
+}
+.month-nav button{
+  background:transparent;color:#fff;padding:6px 10px;border-radius:6px;
+  font-size:13px;font-weight:600;
+}
+.month-nav button:hover{background:rgba(255,255,255,.14)}
+.month-nav input[type="month"]{
+  background:transparent;border:0;color:#fff;font-family:inherit;
+  font-size:13px;font-weight:600;padding:5px 6px;cursor:pointer;
+  color-scheme:dark;
+}
+.month-nav input[type="month"]:focus{outline:none}
+
+.backup-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);
+  color:#e2e8f0;
+  padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;
+  cursor:pointer;
+}
+.backup-pill:hover{background:rgba(255,255,255,.18)}
+.backup-pill.warn{background:rgba(245,158,11,.22);border-color:rgba(245,158,11,.45);color:#fef3c7}
+.backup-pill .dot{width:7px;height:7px;border-radius:50%;background:#34d399}
+.backup-pill.warn .dot{background:#fbbf24}
+
+/* Layout */
+.container{max-width:1280px;margin:18px auto 36px;padding:0 16px}
+
+/* Buttons */
+button,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  padding:8px 13px;cursor:pointer;font-family:inherit;
+  font-size:13px;font-weight:600;line-height:1.2;
+  transition:background .14s ease,border-color .14s ease,transform .06s ease,color .14s ease;
+  text-decoration:none;white-space:nowrap;
+}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+button.primary{background:var(--primary);color:#fff}
+button.primary:hover{background:var(--primary-hover)}
+button.dark{background:var(--header);color:#fff}
+button.dark:hover{background:var(--header-2)}
+button.accent{background:var(--accent);color:#fff}
+button.accent:hover{background:#1d4ed8}
+button.danger{background:var(--danger);color:#fff}
+button.danger:hover{background:var(--danger-hover)}
+button.danger-ghost{background:var(--danger-soft);color:var(--danger)}
+button.danger-ghost:hover{background:#fecaca}
+button.secondary{background:#edf1f5;color:var(--text);border-color:var(--border)}
+button.secondary:hover{background:#e2e8f0}
+button.ghost{background:transparent;color:var(--muted)}
+button.ghost:hover{background:var(--slate-soft);color:var(--text)}
+button.header-cta{background:#22a06b;color:#fff}
+button.header-cta:hover{background:#1b8659}
+button.header-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.18)}
+button.header-ghost:hover{background:rgba(255,255,255,.2)}
+button.sm{padding:5px 9px;font-size:12px;border-radius:6px}
+button.icon-btn{padding:6px 8px;min-width:30px}
+
+/* KPI cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:4px;
+  min-width:0;
+}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--border-strong);background:#fcfdff}
+.card-label{
+  font-size:12px;font-weight:600;color:var(--muted);
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.card-value{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.card-sub{font-size:12px;color:var(--muted)}
+.card.ok .card-value{color:var(--primary)}
+.card.warn .card-value{color:var(--warn)}
+.card.accent .card-value{color:var(--accent)}
+
+.progress-track{
+  width:100%;height:7px;background:#e6ecf2;border-radius:999px;overflow:hidden;margin-top:4px;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,#16a34a,#16804b);
+  border-radius:999px;transition:width .25s ease;
+}
+
+/* Tabs */
+.tabs-wrap{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-bottom:14px;padding-bottom:2px;
+}
+.tabs{
+  display:flex;gap:6px;align-items:center;min-width:max-content;
+}
+.tab{
+  background:#e6ecf2;color:#334155;border:1px solid transparent;
+  padding:9px 14px;border-radius:9px;font-size:13px;font-weight:600;
+}
+.tab:hover{background:#dae2eb}
+.tab.active{background:var(--header);color:#fff}
+.tab-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:19px;height:19px;padding:0 6px;border-radius:999px;
+  font-size:11px;font-weight:700;
+  background:rgba(15,23,42,.1);color:inherit;
+}
+.tab-badge.warn{background:#f59e0b;color:#fff}
+.tab.active .tab-badge{background:rgba(255,255,255,.22);color:#fff}
+
+/* Panels */
+.panel{
+  display:none;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow);
+}
+.panel.active{display:block}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:12px;flex-wrap:wrap;margin-bottom:14px;
+}
+.panel-head h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.panel-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.sub-card{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+}
+.sub-card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Dashboard grid */
+.dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px}
+.dash-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+
+.goal-banner{
+  display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(135deg,#f8fbff 0%,#eef7f2 100%);
+  border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;
+}
+.goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.goal-title{font-size:14px;font-weight:700}
+.goal-meta{font-size:13px;color:var(--muted)}
+.goal-banner .progress-track{height:10px;background:#dce6ef}
+
+/* Chart */
+.chart-wrap{width:100%;overflow-x:auto}
+.chart-svg{width:100%;min-width:340px;height:210px;display:block}
+.chart-bar-group{cursor:pointer}
+.chart-bar-group:hover .chart-bar-bg{fill:#e8f0fe}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+/* Method breakdown */
+.method-list{display:flex;flex-direction:column;gap:9px}
+.method-row{display:flex;flex-direction:column;gap:4px}
+.method-row-top{display:flex;justify-content:space-between;font-size:13px}
+.method-row-top span:last-child{font-weight:700}
+.method-bar{height:6px;background:#e6ecf2;border-radius:999px;overflow:hidden}
+.method-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+
+/* Pending quick list */
+.pending-list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto}
+.pending-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 11px;
+}
+.pending-item .info{min-width:0}
+.pending-item .name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pending-item .meta{font-size:12px;color:var(--muted)}
+.pending-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* Mini audit list */
+.activity-list{display:flex;flex-direction:column;gap:8px}
+.activity-item{
+  display:flex;gap:10px;align-items:flex-start;
+  background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;
+}
+.activity-icon{
+  width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+  font-size:12px;flex-shrink:0;background:var(--slate-soft);
+}
+.activity-body{min-width:0;flex:1}
+.activity-time{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* Forms */
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.formgrid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.formgrid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.span-2{grid-column:span 2}
+.field.span-all{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;color:#334155}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 10px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  font-family:inherit;font-size:13.5px;background:#fff;color:var(--text);
+}
+.field textarea{resize:vertical;min-height:66px}
+.field .hint{font-size:11.5px;color:var(--muted)}
+.checkbox-row{
+  display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;user-select:none;
+}
+.checkbox-row input{width:15px;height:15px;accent-color:var(--primary)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+/* Toolbar & Filter chips */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar input[type="search"],.toolbar input[type="text"]{
+  flex:1;min-width:190px;padding:8px 11px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  font-family:inherit;font-size:13px;
+}
+.toolbar select,.toolbar input[type="month"],.toolbar input[type="date"]{
+  padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  font-family:inherit;font-size:13px;background:#fff;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  background:var(--surface-alt);border:1px solid var(--border);color:#334155;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;
+}
+.chip:hover{background:#e9eef4}
+.chip.active{background:var(--header);border-color:var(--header);color:#fff}
+
+/* Tables */
+.table-responsive{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;
+  border:1px solid var(--border);border-radius:10px;background:#fff;
+}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid #edf0f3;vertical-align:middle}
+thead th{
+  background:#f5f7fa;font-size:12px;font-weight:700;color:#475569;
+  text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f9fbfd}
+tfoot td{background:#f5f7fa;font-weight:700;border-top:2px solid var(--border);border-bottom:0}
+.td-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.text-right{text-align:right}
+.cell-title{font-weight:700;color:var(--text)}
+.cell-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* Badges */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;
+}
+.badge.ok{background:var(--primary-soft);color:#0f5132}
+.badge.warn{background:var(--warn-soft);color:#92400e}
+.badge.danger{background:var(--danger-soft);color:#991b1b}
+.badge.off{background:var(--slate-soft);color:#475569}
+.badge.info{background:var(--accent-soft);color:#1e40af}
+
+.notice{
+  padding:10px 12px;border-radius:8px;font-size:12.5px;
+  background:var(--accent-soft);color:#1e3a8a;border:1px solid #bfdbfe;
+  margin-top:10px;
+}
+.notice.warn{background:var(--warn-soft);color:#92400e;border-color:#fde68a}
+.notice.ok{background:var(--primary-soft);color:#0f5132;border-color:#a7f3d0}
+
+/* WhatsApp output */
+.wa-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-top:12px}
+pre.wa-preview{
+  margin:0;white-space:pre-wrap;word-break:break-word;
+  background:#0f2027;color:#eef7f2;
+  padding:16px;border-radius:10px;line-height:1.5;
+  font-family:"Cascadia Mono","Fira Code",Consolas,ui-monospace,monospace;
+  font-size:13px;border:1px solid #1e3540;max-height:460px;overflow-y:auto;
+}
+
+/* Audit details */
+#listaAuditoria td{vertical-align:top}
+details.audit-details summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+details.audit-details[open]{min-width:240px}
+details.audit-details pre{
+  margin:6px 0 0;padding:8px 10px;border-radius:6px;background:#f1f5f9;
+  font-size:11.5px;white-space:pre;overflow-x:auto;max-width:440px;
+}
+
+/* 12-month grid in student modal */
+.year-grid{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px;
+}
+.month-tile{
+  border:1px solid var(--border);border-radius:8px;padding:8px 6px;
+  text-align:center;cursor:pointer;background:#fff;
+  transition:border-color .12s,transform .08s;
+}
+.month-tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.month-tile .m-name{font-size:12px;font-weight:700;text-transform:uppercase;color:#334155}
+.month-tile .m-val{font-size:11px;color:var(--muted);margin-top:2px}
+.month-tile.pago{background:var(--primary-soft);border-color:#86efac}
+.month-tile.pago .m-name,.month-tile.pago .m-val{color:#14532d}
+.month-tile.pendente{background:var(--warn-soft);border-color:#fcd34d}
+.month-tile.pendente .m-name,.month-tile.pendente .m-val{color:#92400e}
+.month-tile.futuro{background:#f8fafc;color:var(--muted)}
+.month-tile.selected{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Stat mini grid in Ajustes */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.stat-box span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.stat-box b{font-size:18px;font-variant-numeric:tabular-nums}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.52);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:1000;backdrop-filter:blur(2px);
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:14px;width:100%;max-width:560px;
+  max-height:92vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.modal.lg{max-width:780px}
+.modal-head{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:16px 18px;overflow-y:auto}
+.modal-foot{
+  padding:12px 18px;border-top:1px solid var(--border);
+  background:var(--surface-alt);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+}
+
+/* Toasts */
+.toast-container{
+  position:fixed;right:16px;bottom:16px;z-index:1200;
+  display:flex;flex-direction:column;gap:8px;max-width:380px;width:calc(100% - 32px);
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#15202b;color:#fff;padding:11px 14px;border-radius:10px;
+  box-shadow:var(--shadow-lg);font-size:13px;border-left:4px solid #38bdf8;
+  animation:slideIn .18s ease-out;
+}
+.toast.ok{border-left-color:#22c55e}
+.toast.warn{border-left-color:#f59e0b}
+.toast.error{border-left-color:#ef4444}
+.toast button.undo-btn{
+  background:rgba(255,255,255,.16);color:#fff;padding:4px 9px;font-size:12px;border-radius:6px;
+}
+.toast button.undo-btn:hover{background:rgba(255,255,255,.26)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Empty & utility */
+.empty{text-align:center;color:var(--muted);padding:28px 16px;font-size:13.5px}
+.empty strong{display:block;color:var(--text);margin-bottom:4px}
+.small{font-size:12px;color:var(--muted)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* Responsive */
+@media(max-width:1024px){
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dash-grid,.dash-grid-2,.wa-layout{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formgrid,.formgrid-2,.formgrid-4{grid-template-columns:1fr}
+  .field.span-2{grid-column:auto}
+  .year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  header.topbar{padding:12px 14px}
+  .container{padding:0 10px}
+  .panel{padding:14px}
+}
+@media(max-width:480px){
+  .year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card-value{font-size:21px}
+}
+
+/* Print */
+@media print{
+  body{background:#fff}
+  header.topbar .topbar-controls,.tabs-wrap,.actions,.toolbar,.chips,.td-actions,.toast-container,.modal-backdrop,.no-print{display:none!important}
+  header.topbar{background:#fff;color:#000;border-bottom:2px solid #000;box-shadow:none}
+  .brand-sub{color:#444}
+  .panel{display:none!important;border:0;box-shadow:none;padding:0}
+  .panel.active{display:block!important}
+  .card{box-shadow:none;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">📋</div>
+      <div>
+        <h1 id="appTitulo">Controle de Contribuição</h1>
+        <div class="brand-sub" id="appSubtitulo">Valor padrão: R$ 50,00 · Acerto: dia 10 a 15</div>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="month-nav" aria-label="Selecionar mês de competência">
+        <button type="button" id="btnMesPrev" title="Mês anterior" aria-label="Mês anterior">◀</button>
+        <input type="month" id="globalMes" aria-label="Mês de competência">
+        <button type="button" id="btnMesNext" title="Próximo mês" aria-label="Próximo mês">▶</button>
+        <button type="button" id="btnMesHoje" title="Ir para o mês atual">Hoje</button>
+      </div>
+      <button type="button" class="backup-pill" id="btnCloudStatus" title="Modo de armazenamento / sincronização">
+        <span class="dot" aria-hidden="true" style="background:#94a3b8"></span>
+        <span id="cloudStatusText">Local</span>
+      </button>
+      <button type="button" class="backup-pill" id="btnBackupStatus" title="Status do backup">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="backupStatusText">Backup</span>
+      </button>
+      <button type="button" class="header-ghost" id="btnInstallPwa" style="display:none" title="Instalar aplicativo neste dispositivo">📲 Instalar</button>
+      <button type="button" class="header-ghost" id="btnHeaderPagamento">+ Pagamento</button>
+      <button type="button" class="header-cta" id="btnHeaderAluno">+ Novo aluno</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- KPIs -->
+  <section class="cards" aria-label="Indicadores do mês selecionado">
+    <div class="card clickable" id="cardAtivos" title="Ver alunos ativos">
+      <div class="card-label"><span>Alunos ativos</span><span aria-hidden="true">👥</span></div>
+      <div class="card-value num" id="cAtivos">0</div>
+      <div class="card-sub" id="cAtivosSub">0 inativos</div>
+    </div>
+    <div class="card ok clickable" id="cardPagos" title="Ver alunos pagos neste mês">
+      <div class="card-label"><span>Pagos no mês</span><span aria-hidden="true">✅</span></div>
+      <div class="card-value num" id="cPagos">0</div>
+      <div class="card-sub" id="cPagosSub">0% dos ativos</div>
+    </div>
+    <div class="card warn clickable" id="cardPendentes" title="Ver alunos pendentes neste mês">
+      <div class="card-label"><span>Pendentes</span><span aria-hidden="true">⏳</span></div>
+      <div class="card-value num" id="cPendentes">0</div>
+      <div class="card-sub" id="cPendentesSub">no mês selecionado</div>
+    </div>
+    <div class="card ok">
+      <div class="card-label"><span>Arrecadado</span><span aria-hidden="true">💰</span></div>
+      <div class="card-value num" id="cValor">R$ 0,00</div>
+      <div class="card-sub num" id="cMetaSub">de R$ 0,00 previstos</div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="cProgress" style="width:0%"></div></div>
+    </div>
+    <div class="card accent clickable" id="cardAReceber" title="Filtrar pendentes">
+      <div class="card-label"><span>A receber</span><span aria-hidden="true">📊</span></div>
+      <div class="card-value num" id="cAReceber">R$ 0,00</div>
+      <div class="card-sub" id="cTicketSub">saldo em aberto</div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs-wrap">
+    <nav class="tabs" role="tablist" aria-label="Seções do sistema">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="dashboard">Visão Geral</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="alunos">Alunos <span class="tab-badge" id="badgeAlunos">0</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="pagamentos">Pagamentos <span class="tab-badge" id="badgePagamentos">0</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="whatsapp">WhatsApp</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="auditoria">Auditoria <span class="tab-badge" id="badgeAuditoria">0</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ajustes">Ajustes</button>
+    </nav>
+  </div>
+
+  <!-- TAB: VISÃO GERAL -->
+  <section id="dashboard" class="panel active" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2 id="dashTitulo">Visão geral</h2>
+        <p id="dashSubtitulo">Acompanhe arrecadação, pendências e atividades recentes em tempo real.</p>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="secondary sm no-print" onclick="window.print()">Imprimir resumo</button>
+        <button type="button" class="dark sm no-print" data-go-tab="whatsapp">Gerar quadro WhatsApp</button>
+      </div>
+    </div>
+
+    <div id="dashEmptyWelcome"></div>
+
+    <div class="goal-banner" id="dashGoalBanner">
+      <div class="goal-top">
+        <div class="goal-title" id="goalTitle">Progresso de arrecadação</div>
+        <div class="goal-meta num" id="goalMeta">R$ 0,00 / R$ 0,00 (0%)</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="goalBar" style="width:0%"></div></div>
+      <div class="small" id="goalDetail"></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="sub-card">
+        <h3>
+          <span>Evolução mensal (últimos 6 meses)</span>
+          <span class="small">Clique em um mês para selecionar</span>
+        </h3>
+        <div class="chart-wrap" id="dashChart"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#16804b"></span>Arrecadado</span>
+          <span><span class="legend-dot" style="background:#cbd5e1"></span>Previsto (ativos)</span>
+          <span><span class="legend-dot" style="background:#2563eb"></span>Mês selecionado</span>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>
+          <span>Pendências do mês</span>
+          <button type="button" class="ghost sm" id="btnVerTodosPendentes">Ver todos</button>
+        </h3>
+        <div id="dashPendentes"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <div class="sub-card">
+        <h3>
+          <span>Situação por grupo de graduação</span>
+          <span class="small" id="dashGradMes"></span>
+        </h3>
+        <div id="dashGraduacoes"></div>
+      </div>
+
+      <div class="sub-card">
+        <h3>
+          <span>Situação por faixa etária</span>
+          <span class="small" id="dashFaixaMes"></span>
+        </h3>
+        <div id="dashFaixas"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <div class="sub-card">
+        <h3>
+          <span>Recebido por forma de pagamento</span>
+          <span class="small" id="dashMethodMes"></span>
+        </h3>
+        <div id="dashFormas"></div>
+      </div>
+
+      <div class="sub-card">
+        <h3>
+          <span>Últimas atividades (rastreabilidade)</span>
+          <button type="button" class="ghost sm" data-go-tab="auditoria">Ver auditoria</button>
+        </h3>
+        <div id="dashAtividades"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: ALUNOS -->
+  <section id="alunos" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Alunos</h2>
+        <p id="alunosSubtitulo">Situação referente ao mês selecionado.</p>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="secondary sm" id="btnExportAlunosCsv">Exportar CSV</button>
+        <button type="button" class="primary sm" id="btnNovoAluno">+ Novo aluno</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="alunoBusca" placeholder="Buscar por nome, graduação, telefone ou observação..." aria-label="Buscar aluno">
+      <select id="alunoGradFiltro" aria-label="Filtrar por graduação"><option value="">Todas as graduações</option></select>
+      <select id="alunoFaixaFiltro" aria-label="Filtrar por faixa etária"><option value="">Todas as faixas</option></select>
+      <select id="alunoOrdem" aria-label="Ordenar alunos">
+        <option value="nome_asc">Ordenar: Nome (A–Z)</option>
+        <option value="nome_desc">Ordenar: Nome (Z–A)</option>
+        <option value="graduacao">Ordenar: Graduação</option>
+        <option value="idade_asc">Ordenar: Idade (menor→maior)</option>
+        <option value="idade_desc">Ordenar: Idade (maior→menor)</option>
+        <option value="status_mes">Ordenar: Pendentes primeiro</option>
+        <option value="ultimo_pago">Ordenar: Último pagamento</option>
+        <option value="criado_desc">Ordenar: Mais recentes</option>
+      </select>
+    </div>
+
+    <div class="chips" id="alunoChips" role="group" aria-label="Filtrar alunos">
+      <button type="button" class="chip active" data-filter="todos">Todos</button>
+      <button type="button" class="chip" data-filter="ativo">Ativos</button>
+      <button type="button" class="chip" data-filter="pago_mes">Pagos no mês</button>
+      <button type="button" class="chip" data-filter="pendente_mes">Pendentes no mês</button>
+      <button type="button" class="chip" data-filter="sem_participacao">Sem participação</button>
+      <button type="button" class="chip" data-filter="inativo">Inativos</button>
+    </div>
+
+    <div id="listaAlunos"></div>
+  </section>
+
+  <!-- TAB: PAGAMENTOS -->
+  <section id="pagamentos" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Pagamentos</h2>
+        <p>Registre, edite, consulte e exporte todos os pagamentos com rastreabilidade completa.</p>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="secondary sm" id="btnExportPagCsv">Exportar CSV</button>
+      </div>
+    </div>
+
+    <div class="sub-card" style="margin-bottom:16px">
+      <h3>
+        <span id="pagFormTitulo">Registrar pagamento</span>
+        <button type="button" class="ghost sm" id="btnLimparPagForm" style="display:none">Cancelar edição</button>
+      </h3>
+      <form id="formPagamento" novalidate>
+        <input type="hidden" id="pagEditId">
+        <div class="formgrid-4">
+          <div class="field">
+            <label for="pagAluno">Aluno *</label>
+            <select id="pagAluno" required></select>
+          </div>
+          <div class="field">
+            <label for="pagMes">Mês de referência *</label>
+            <input id="pagMes" type="month" required>
+          </div>
+          <div class="field">
+            <label for="pagValor">Valor (R$) *</label>
+            <input id="pagValor" type="text" inputmode="decimal" placeholder="50,00" required>
+          </div>
+          <div class="field">
+            <label for="pagData">Data do pagamento *</label>
+            <input id="pagData" type="date" required>
+          </div>
+          <div class="field">
+            <label for="pagForma">Forma de pagamento</label>
+            <select id="pagForma">
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="transferencia">Transferência</option>
+              <option value="cartao">Cartão</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="pagRef">Referência / Comprovante / Observação</label>
+            <input id="pagRef" type="text" maxlength="160" placeholder="Ex.: Pix Banco Inter, recibo #12, pago por terceiro...">
+          </div>
+          <div class="field" style="justify-content:flex-end">
+            <button type="submit" class="primary" id="btnSalvarPagamento">Registrar pagamento</button>
+          </div>
+        </div>
+        <div id="pagExistingNotice"></div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="histBusca" placeholder="Buscar aluno ou referência/comprovante..." aria-label="Buscar no histórico">
+      <select id="histMes" aria-label="Filtrar por mês"><option value="">Todos os meses</option></select>
+      <select id="histForma" aria-label="Filtrar por forma">
+        <option value="">Todas as formas</option>
+        <option value="pix">Pix</option>
+        <option value="dinheiro">Dinheiro</option>
+        <option value="transferencia">Transferência</option>
+        <option value="cartao">Cartão</option>
+        <option value="outro">Outro</option>
+      </select>
+    </div>
+
+    <div id="listaHistorico"></div>
+  </section>
+
+  <!-- TAB: WHATSAPP -->
+  <section id="whatsapp" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Quadro para WhatsApp</h2>
+        <p>Gere o texto formatado com quebras de linha corretas e opções prontas para compartilhar no grupo.</p>
+      </div>
+    </div>
+
+    <div class="wa-layout">
+      <div class="sub-card">
+        <h3>Configuração da mensagem</h3>
+        <div class="formgrid-2">
+          <div class="field">
+            <label for="waMes">Mês do quadro</label>
+            <input id="waMes" type="month">
+          </div>
+          <div class="field">
+            <label for="waValor">Valor padrão exibido (R$)</label>
+            <input id="waValor" type="text" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="waGradFiltro">Graduação</label>
+            <select id="waGradFiltro"><option value="">Todas as graduações</option></select>
+          </div>
+          <div class="field">
+            <label for="waFaixaFiltro">Faixa etária</label>
+            <select id="waFaixaFiltro"><option value="">Todas as faixas</option></select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <label class="checkbox-row"><input type="checkbox" id="waAgruparGrad" checked> Agrupar lista por graduação</label>
+          <label class="checkbox-row"><input type="checkbox" id="waApenasPendentes"> Mostrar apenas pendentes</label>
+          <label class="checkbox-row"><input type="checkbox" id="waIncluirSemPart" checked> Incluir alunos "Sem participação"</label>
+          <label class="checkbox-row"><input type="checkbox" id="waIncluirResumo" checked> Incluir resumo de totais (pagos/pendentes/arrecadado)</label>
+          <label class="checkbox-row"><input type="checkbox" id="waIncluirPix" checked> Incluir chave Pix (se configurada em Ajustes)</label>
+          <label class="checkbox-row"><input type="checkbox" id="waIncluirData" checked> Incluir data/hora de atualização</label>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="waRodape">Observação no rodapé (opcional)</label>
+          <textarea id="waRodape" placeholder="Ex.: Enviar comprovante no privado. Obrigado!"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="btnCopiarWa">Copiar para WhatsApp</button>
+          <button type="button" class="secondary" id="btnAbrirWaWeb">Abrir no WhatsApp Web</button>
+          <button type="button" class="dark" id="btnAtualizarWa">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="sub-card" style="display:flex;flex-direction:column">
+        <h3>
+          <span>Pré-visualização</span>
+          <span class="small num" id="waChars">0 caracteres</span>
+        </h3>
+        <pre class="wa-preview" id="saidaWhatsApp"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: AUDITORIA -->
+  <section id="auditoria" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Auditoria e rastreabilidade</h2>
+        <p>Registro cronológico de cadastros, edições, status, pagamentos, configurações, backups e migrações.</p>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="secondary sm" id="btnExportAuditCsv">Exportar CSV</button>
+        <button type="button" class="secondary sm" id="btnExportAuditJson">Exportar JSON</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="auditBusca" placeholder="Buscar na descrição, aluno ou detalhes..." aria-label="Buscar na auditoria">
+      <select id="auditEntidade" aria-label="Filtrar entidade">
+        <option value="">Todas as entidades</option>
+        <option value="aluno">Aluno</option>
+        <option value="pagamento">Pagamento</option>
+        <option value="config">Configuração</option>
+        <option value="sistema">Sistema / Backup</option>
+      </select>
+      <select id="auditAcao" aria-label="Filtrar ação">
+        <option value="">Todas as ações</option>
+        <option value="CADASTRO">Cadastro</option>
+        <option value="EDICAO">Edição</option>
+        <option value="STATUS">Mudança de status</option>
+        <option value="EXCLUSAO">Exclusão</option>
+        <option value="PAGAMENTO_CRIADO">Pagamento criado</option>
+        <option value="PAGAMENTO_ATUALIZADO">Pagamento atualizado</option>
+        <option value="PAGAMENTO_EXCLUIDO">Pagamento excluído</option>
+        <option value="BACKUP_EXPORTADO">Backup exportado</option>
+        <option value="BACKUP_IMPORTADO">Backup importado</option>
+        <option value="CONFIG_ATUALIZADA">Configuração</option>
+        <option value="RESTAURACAO">Restauração (Desfazer)</option>
+        <option value="MIGRACAO">Migração</option>
+        <option value="DADOS_LIMPOS">Limpeza</option>
+      </select>
+    </div>
+
+    <div id="listaAuditoria"></div>
+    <div class="actions" style="justify-content:center">
+      <button type="button" class="secondary sm" id="btnAuditMais" style="display:none">Carregar mais eventos</button>
+    </div>
+  </section>
+
+  <!-- TAB: AJUSTES -->
+  <section id="ajustes" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Ajustes, backup e integridade</h2>
+        <p>Personalize regras de cobrança, proteja seus dados com backups e verifique a integridade da base.</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><span>Alunos cadastrados</span><b id="stAlunos">0</b></div>
+      <div class="stat-box"><span>Pagamentos registrados</span><b id="stPagamentos">0</b></div>
+      <div class="stat-box"><span>Eventos de auditoria</span><b id="stAuditoria">0</b></div>
+      <div class="stat-box"><span>Uso no navegador</span><b id="stStorage">0 KB</b></div>
+    </div>
+
+    <div id="integridadeBox"></div>
+
+    <div class="dash-grid-2">
+      <div class="sub-card">
+        <h3>Parâmetros do controle</h3>
+        <form id="formConfig" novalidate>
+          <div class="formgrid-2">
+            <div class="field span-2">
+              <label for="cfgTitulo">Título / Grupo</label>
+              <input id="cfgTitulo" type="text" maxlength="80" placeholder="Controle de Contribuição">
+            </div>
+            <div class="field">
+              <label for="cfgValor">Valor mensal padrão (R$) *</label>
+              <input id="cfgValor" type="text" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="cfgResponsavel">Responsável / Tesoureiro</label>
+              <input id="cfgResponsavel" type="text" maxlength="80" placeholder="Opcional">
+            </div>
+            <div class="field">
+              <label for="cfgDiaIni">Dia início do acerto</label>
+              <input id="cfgDiaIni" type="number" min="1" max="31">
+            </div>
+            <div class="field">
+              <label for="cfgDiaFim">Dia fim do acerto</label>
+              <input id="cfgDiaFim" type="number" min="1" max="31">
+            </div>
+            <div class="field span-2">
+              <label for="cfgPix">Chave Pix (opcional — exibida no WhatsApp)</label>
+              <input id="cfgPix" type="text" maxlength="120" placeholder="CPF, e-mail, telefone ou chave aleatória">
+            </div>
+            <div class="field span-2">
+              <label for="cfgGraduacoes">Grupos de graduação (um por linha)</label>
+              <textarea id="cfgGraduacoes" rows="4" placeholder="Iniciante&#10;Intermediário&#10;Avançado"></textarea>
+              <span class="hint">Ex.: Branca, Amarela, Verde, Azul... ou turmas/níveis do seu grupo.</span>
+            </div>
+            <div class="field span-2">
+              <label for="cfgFaixas">Faixas etárias (uma por linha: Nome: min-max)</label>
+              <textarea id="cfgFaixas" rows="4" placeholder="Infantil: 0-11&#10;Juvenil: 12-17&#10;Adulto: 18-39&#10;Master: 40-120"></textarea>
+              <span class="hint">Calculadas automaticamente pela data de nascimento de cada aluno.</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Salvar configurações</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="sub-card">
+        <h3>Backup, importação e exportação</h3>
+        <p class="small" style="margin-top:0">Os dados ficam salvos localmente neste navegador (<code>localStorage</code>). Faça backups periódicos.</p>
+        <div id="lastBackupInfo" class="notice" style="margin-bottom:12px"></div>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="primary" id="btnExportBackup">Exportar backup JSON</button>
+          <button type="button" class="secondary" id="btnImportBackup">Importar backup JSON</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="divider"></div>
+        <p class="small" style="margin:0 0 8px"><strong>Exportações para Excel / Planilhas (CSV UTF-8):</strong></p>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="secondary sm" id="btnAdjCsvAlunos">Alunos (.csv)</button>
+          <button type="button" class="secondary sm" id="btnAdjCsvPag">Pagamentos (.csv)</button>
+          <button type="button" class="secondary sm" id="btnAdjCsvAudit">Auditoria (.csv)</button>
+        </div>
+        <div class="divider"></div>
+        <p class="small" style="margin:0 0 8px"><strong>Manutenção:</strong></p>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="secondary sm" id="btnCarregarDemo">Carregar dados de exemplo</button>
+          <button type="button" class="danger-ghost sm" id="btnLimparTudo">Limpar todos os dados</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-card" style="margin-top:14px">
+      <h3>
+        <span>Nuvem gratuita — Sincronização simultânea (Firebase)</span>
+        <span class="badge off" id="cloudPanelBadge">Modo local</span>
+      </h3>
+      <p class="small" style="margin-top:0">
+        Conecte um projeto gratuito do <strong>Firebase (Plano Spark)</strong> com Firestore + Login para uso simultâneo em tempo real (com suporte offline automático e sem pausar por inatividade). Regras prontas em <code>firebase/firestore.rules</code>.
+      </p>
+      <div class="formgrid">
+        <div class="field">
+          <label for="fbProjectId">Project ID *</label>
+          <input id="fbProjectId" type="text" placeholder="meu-controle-12345">
+        </div>
+        <div class="field">
+          <label for="fbApiKey">Web API Key *</label>
+          <input id="fbApiKey" type="password" placeholder="AIzaSy...">
+        </div>
+        <div class="field">
+          <label for="fbAuthDomain">Auth Domain (opcional)</label>
+          <input id="fbAuthDomain" type="text" placeholder="Auto: projectId.firebaseapp.com">
+        </div>
+      </div>
+      <div class="formgrid" id="fbLoginFields" style="margin-top:10px">
+        <div class="field">
+          <label for="fbEmail">E-mail do responsável</label>
+          <input id="fbEmail" type="email" placeholder="seu-email@exemplo.com">
+        </div>
+        <div class="field">
+          <label for="fbPassword">Senha</label>
+          <input id="fbPassword" type="password" placeholder="••••••••">
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <button type="button" class="accent" id="btnFbEntrar">Conectar e entrar</button>
+        </div>
+      </div>
+      <div id="fbConnectedBox" style="display:none;margin-top:10px">
+        <div class="notice ok" id="fbUserInfo" style="margin:0 0 10px"></div>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="primary sm" id="btnFbSync">Sincronizar agora</button>
+          <button type="button" class="secondary sm" id="btnFbPushLocal">Enviar dados locais para o Firebase</button>
+          <button type="button" class="danger-ghost sm" id="btnFbSair">Sair / voltar ao modo local</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-card" style="margin-top:14px">
+      <h3>
+        <span>Instalar como aplicativo (Celular e PC)</span>
+        <span class="badge off" id="pwaStatusBadge">Navegador</span>
+      </h3>
+      <p class="small" style="margin-top:0" id="pwaHelpText">
+        Este app é um <strong>PWA</strong>: no Android/Chrome ou PC (Chrome/Edge), clique em <strong>Instalar</strong> para abrir em janela própria com ícone na tela inicial e suporte offline. No iPhone/iPad (Safari), toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
+      </p>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="primary sm" id="btnInstallPwaAjustes" style="display:none">📲 Instalar aplicativo agora</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: ALUNO (Cadastrar / Editar) -->
+<div class="modal-backdrop" id="modalAluno" role="dialog" aria-modal="true" aria-labelledby="modalAlunoTitulo">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalAlunoTitulo">Novo aluno</h3>
+      <button type="button" class="ghost icon-btn" data-close-modal="modalAluno" aria-label="Fechar">✕</button>
+    </div>
+    <form id="formAluno" novalidate>
+      <div class="modal-body">
+        <input type="hidden" id="alunoEditId">
+        <div class="formgrid-2">
+          <div class="field span-2">
+            <label for="alunoNome">Nome completo *</label>
+            <input id="alunoNome" type="text" maxlength="100" placeholder="Ex.: Maria Silva" required>
+          </div>
+          <div class="field">
+            <label for="alunoGraduacao">Grupo de graduação</label>
+            <select id="alunoGraduacao"></select>
+          </div>
+          <div class="field">
+            <label for="alunoNascimento">Data de nascimento</label>
+            <input id="alunoNascimento" type="date">
+            <span class="hint" id="alunoIdadeHint">Calcula idade e faixa etária automaticamente.</span>
+          </div>
+          <div class="field">
+            <label for="alunoTelefone">WhatsApp / Telefone</label>
+            <input id="alunoTelefone" type="tel" maxlength="30" placeholder="Ex.: (11) 99999-9999">
+          </div>
+          <div class="field">
+            <label for="alunoStatus">Status</label>
+            <select id="alunoStatus">
+              <option value="ativo">Ativo</option>
+              <option value="sem_participacao">Sem participação</option>
+              <option value="inativo">Inativo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="alunoValorMensal">Valor mensal personalizado (R$)</label>
+            <input id="alunoValorMensal" type="text" inputmode="decimal" placeholder="Deixe vazio para padrão">
+            <span class="hint" id="alunoValorHint">Em branco usa o valor padrão.</span>
+          </div>
+          <div class="field">
+            <label for="alunoObs">Observação</label>
+            <input id="alunoObs" type="text" maxlength="180" placeholder="Opcional">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="secondary" data-close-modal="modalAluno">Cancelar</button>
+        <button type="submit" class="primary" id="btnSalvarAluno">Salvar aluno</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EXTRATO / FICHA DO ALUNO -->
+<div class="modal-backdrop" id="modalExtrato" role="dialog" aria-modal="true" aria-labelledby="modalExtratoTitulo">
+  <div class="modal lg">
+    <div class="modal-head">
+      <h3 id="modalExtratoTitulo">Extrato do aluno</h3>
+      <button type="button" class="ghost icon-btn" data-close-modal="modalExtrato" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body" id="modalExtratoBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="secondary" data-close-modal="modalExtrato">Fechar</button>
+      <button type="button" class="primary" id="btnExtratoPagar">+ Registrar pagamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTAR BACKUP -->
+<div class="modal-backdrop" id="modalImport" role="dialog" aria-modal="true" aria-labelledby="modalImportTitulo">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalImportTitulo">Importar backup JSON</h3>
+      <button type="button" class="ghost icon-btn" data-close-modal="modalImport" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="importResumo"></div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+        <label class="checkbox-row">
+          <input type="radio" name="importMode" value="merge" checked>
+          <span><strong>Mesclar</strong> — mantém dados atuais e adiciona/atualiza pelo ID</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="radio" name="importMode" value="replace">
+          <span><strong>Substituir tudo</strong> — apaga os dados atuais e usa apenas o backup</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="secondary" data-close-modal="modalImport">Cancelar</button>
+      <button type="button" class="primary" id="btnConfirmarImport">Importar agora</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRMAÇÃO -->
+<div class="modal-backdrop" id="modalConfirm" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitulo">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <h3 id="modalConfirmTitulo">Confirmar ação</h3>
+      <button type="button" class="ghost icon-btn" data-close-modal="modalConfirm" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="modalConfirmMsg" style="margin:0;font-size:14px"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="secondary" id="btnConfirmCancel">Cancelar</button>
+      <button type="button" class="danger" id="btnConfirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const KEY_V2 = 'controle_contribuicao_v2';
+  const KEY_V1 = 'controle_contribuicao_v1';
+  const KEY_CLOUD = 'controle_contribuicao_cloud_cfg';
+  const MAX_AUDITORIA = 2000;
+
+  const DEFAULT_GRADUACOES = ['Iniciante', 'Intermediário', 'Avançado'];
+  const DEFAULT_FAIXAS = [
+    { nome: 'Infantil', min: 0, max: 11 },
+    { nome: 'Juvenil', min: 12, max: 17 },
+    { nome: 'Adulto', min: 18, max: 39 },
+    { nome: 'Master', min: 40, max: 120 }
+  ];
+
+  const STATUS_META = {
+    ativo: { label: 'Ativo', cls: 'ok' },
+    sem_participacao: { label: 'Sem participação', cls: 'off' },
+    inativo: { label: 'Inativo', cls: 'off' }
+  };
+
+  const FORMAS_META = {
+    pix: 'Pix',
+    dinheiro: 'Dinheiro',
+    transferencia: 'Transferência',
+    cartao: 'Cartão',
+    outro: 'Outro'
+  };
+
+  const ACAO_META = {
+    CADASTRO: { label: 'Cadastro', icon: '➕', cls: 'ok' },
+    EDICAO: { label: 'Edição', icon: '✏️', cls: 'info' },
+    STATUS: { label: 'Status', icon: '🔄', cls: 'warn' },
+    EXCLUSAO: { label: 'Exclusão', icon: '🗑️', cls: 'danger' },
+    PAGAMENTO_CRIADO: { label: 'Pagamento', icon: '💰', cls: 'ok' },
+    PAGAMENTO_ATUALIZADO: { label: 'Pgto. editado', icon: '📝', cls: 'info' },
+    PAGAMENTO_EXCLUIDO: { label: 'Pgto. excluído', icon: '❌', cls: 'danger' },
+    CONFIG_ATUALIZADA: { label: 'Configuração', icon: '⚙️', cls: 'info' },
+    BACKUP_EXPORTADO: { label: 'Exportação', icon: '📤', cls: 'info' },
+    BACKUP_IMPORTADO: { label: 'Importação', icon: '📥', cls: 'info' },
+    RESTAURACAO: { label: 'Restauração', icon: '↩️', cls: 'ok' },
+    MIGRACAO: { label: 'Migração', icon: '🚀', cls: 'info' },
+    DADOS_LIMPOS: { label: 'Limpeza', icon: '🧹', cls: 'danger' }
+  };
+
+  const DEFAULT_CONFIG = {
+    titulo: 'Controle de Contribuição',
+    valorPadrao: 50,
+    diaInicioAcerto: 10,
+    diaFimAcerto: 15,
+    chavePix: '',
+    responsavel: '',
+    graduacoes: [...DEFAULT_GRADUACOES],
+    faixasEtarias: DEFAULT_FAIXAS.map(f => ({ ...f })),
+    ultimoBackupEm: null
+  };
+
+  // --- Helpers ---
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function parseValor(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+    let s = String(raw ?? '').trim().replace(/[R$\s]/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && s.includes('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+  }
+
+  function hojeLocal() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function mesAtualLocal() {
+    return hojeLocal().slice(0, 7);
+  }
+
+  function shiftMes(mes, delta) {
+    if (!mes || !/^\d{4}-\d{2}$/.test(mes)) mes = mesAtualLocal();
+    const [y, m] = mes.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function mesLabel(mes, short = false) {
+    if (!mes || !/^\d{4}-\d{2}$/.test(mes)) return '—';
+    const [y, m] = mes.split('-').map(Number);
+    const d = new Date(y, m - 1, 1);
+    const txt = d.toLocaleDateString('pt-BR', { month: short ? 'short' : 'long', year: short ? '2-digit' : 'numeric' });
+    return txt.charAt(0).toUpperCase() + txt.slice(1).replace('.', '');
+  }
+
+  function mesNome(mes) {
+    if (!mes || !/^\d{4}-\d{2}$/.test(mes)) return '—';
+    const [y, m] = mes.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+  }
+
+  function formatDataBR(isoDate) {
+    if (!isoDate) return '—';
+    const clean = String(isoDate).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return esc(clean);
+    const [y, m, d] = clean.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function formatDateTimeBR(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('pt-BR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function onlyDigits(s) {
+    return String(s || '').replace(/\D/g, '');
+  }
+
+  function calcIdade(dataNasc) {
+    if (!dataNasc || !/^\d{4}-\d{2}-\d{2}$/.test(String(dataNasc))) return null;
+    const [y, m, d] = dataNasc.split('-').map(Number);
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - y;
+    const mesDiff = (hoje.getMonth() + 1) - m;
+    if (mesDiff < 0 || (mesDiff === 0 && hoje.getDate() < d)) idade--;
+    return idade >= 0 && idade <= 130 ? idade : null;
+  }
+
+  function getFaixasConfig() {
+    return Array.isArray(db.config.faixasEtarias) && db.config.faixasEtarias.length
+      ? db.config.faixasEtarias
+      : DEFAULT_FAIXAS;
+  }
+
+  function getGraduacoesConfig() {
+    return Array.isArray(db.config.graduacoes) && db.config.graduacoes.length
+      ? db.config.graduacoes
+      : DEFAULT_GRADUACOES;
+  }
+
+  function getFaixaEtaria(dataNasc) {
+    const idade = calcIdade(dataNasc);
+    if (idade === null) return null;
+    const found = getFaixasConfig().find(f => idade >= Number(f.min) && idade <= Number(f.max));
+    return found ? found.nome : 'Outra';
+  }
+
+  function parseFaixasText(txt) {
+    const list = [];
+    String(txt || '').split(/\r?\n/).forEach(line => {
+      const s = line.trim();
+      if (!s) return;
+      const m = s.match(/^([^:]+):\s*(\d+)\s*[-–a]\s*(\d+)$/i);
+      if (m) {
+        const min = parseInt(m[2], 10);
+        const max = parseInt(m[3], 10);
+        if (max >= min) list.push({ nome: m[1].trim(), min, max });
+      }
+    });
+    return list.length ? list : DEFAULT_FAIXAS.map(f => ({ ...f }));
+  }
+
+  function parseGraduacoesText(txt) {
+    const list = [...new Set(String(txt || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean))];
+    return list.length ? list : [...DEFAULT_GRADUACOES];
+  }
+
+  function debounce(fn, ms = 120) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 200);
+  }
+
+  function toCsvCell(val) {
+    const s = String(val ?? '');
+    if (/[;"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+
+  function exportCsv(filename, headers, rows) {
+    const lines = [
+      headers.map(toCsvCell).join(';'),
+      ...rows.map(r => r.map(toCsvCell).join(';'))
+    ];
+    downloadFile(filename, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch { /* fallback below */ }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  // --- Data Normalization & Migration ---
+  function normalizeAluno(raw) {
+    const now = new Date().toISOString();
+    const status = STATUS_META[raw?.status] ? raw.status : 'ativo';
+    const vm = raw?.valorMensal;
+    const valorMensal = vm === null || vm === undefined || vm === '' || Number.isNaN(Number(vm))
+      ? null
+      : Math.max(0, Math.round(Number(vm) * 100) / 100);
+    return {
+      id: raw?.id || uid(),
+      nome: String(raw?.nome || 'Sem nome').trim(),
+      telefone: String(raw?.telefone || '').trim(),
+      graduacao: String(raw?.graduacao || '').trim(),
+      dataNascimento: /^\d{4}-\d{2}-\d{2}$/.test(String(raw?.dataNascimento || raw?.data_nascimento || ''))
+        ? String(raw.dataNascimento || raw.data_nascimento)
+        : '',
+      status,
+      valorMensal,
+      obs: String(raw?.obs || '').trim(),
+      criadoEm: raw?.criadoEm || raw?.criado_em || (raw?.criado ? `${raw.criado}T12:00:00.000Z` : now),
+      atualizadoEm: raw?.atualizadoEm || raw?.atualizado_em || now
+    };
+  }
+
+  function normalizePagamento(raw) {
+    const now = new Date().toISOString();
+    const valor = Number(raw?.valor);
+    return {
+      id: raw?.id || uid(),
+      alunoId: String(raw?.alunoId || ''),
+      mes: /^\d{4}-\d{2}$/.test(String(raw?.mes || '')) ? String(raw.mes) : mesAtualLocal(),
+      valor: Number.isFinite(valor) ? Math.round(valor * 100) / 100 : 0,
+      data: /^\d{4}-\d{2}-\d{2}$/.test(String(raw?.data || '')) ? String(raw.data) : hojeLocal(),
+      forma: FORMAS_META[raw?.forma] ? raw.forma : 'pix',
+      referencia: String(raw?.referencia || raw?.obs || '').trim(),
+      criadoEm: raw?.criadoEm || now,
+      atualizadoEm: raw?.atualizadoEm || now
+    };
+  }
+
+  function createEmptyDb() {
+    return {
+      schemaVersion: 2,
+      config: { ...DEFAULT_CONFIG },
+      alunos: [],
+      pagamentos: [],
+      auditoria: []
+    };
+  }
+
+  function normalizeDb(raw) {
+    const dbObj = createEmptyDb();
+    if (raw && typeof raw === 'object') {
+      dbObj.config = {
+        ...DEFAULT_CONFIG,
+        ...(raw.config && typeof raw.config === 'object' ? raw.config : {})
+      };
+      dbObj.config.valorPadrao = Number(dbObj.config.valorPadrao);
+      if (!Number.isFinite(dbObj.config.valorPadrao) || dbObj.config.valorPadrao < 0) {
+        dbObj.config.valorPadrao = DEFAULT_CONFIG.valorPadrao;
+      }
+      dbObj.config.diaInicioAcerto = Math.min(31, Math.max(1, parseInt(dbObj.config.diaInicioAcerto, 10) || 10));
+      dbObj.config.diaFimAcerto = Math.min(31, Math.max(1, parseInt(dbObj.config.diaFimAcerto, 10) || 15));
+      dbObj.config.graduacoes = Array.isArray(dbObj.config.graduacoes) && dbObj.config.graduacoes.length
+        ? dbObj.config.graduacoes.map(s => String(s).trim()).filter(Boolean)
+        : [...DEFAULT_GRADUACOES];
+      dbObj.config.faixasEtarias = Array.isArray(dbObj.config.faixasEtarias) && dbObj.config.faixasEtarias.length
+        ? dbObj.config.faixasEtarias.map(f => ({ nome: String(f.nome || '').trim(), min: Number(f.min) || 0, max: Number(f.max) || 120 })).filter(f => f.nome)
+        : DEFAULT_FAIXAS.map(f => ({ ...f }));
+      dbObj.alunos = Array.isArray(raw.alunos) ? raw.alunos.map(normalizeAluno) : [];
+      dbObj.pagamentos = Array.isArray(raw.pagamentos) ? raw.pagamentos.map(normalizePagamento) : [];
+      dbObj.auditoria = Array.isArray(raw.auditoria) ? raw.auditoria.slice(0, MAX_AUDITORIA) : [];
+    }
+    return dbObj;
+  }
+
+  function loadDb() {
+    try {
+      const v2 = localStorage.getItem(KEY_V2);
+      if (v2) return normalizeDb(JSON.parse(v2));
+
+      const v1 = localStorage.getItem(KEY_V1);
+      if (v1) {
+        const parsed = JSON.parse(v1);
+        const migrated = normalizeDb(parsed);
+        migrated.auditoria.unshift({
+          id: uid(),
+          timestamp: new Date().toISOString(),
+          acao: 'MIGRACAO',
+          entidade: 'sistema',
+          entidadeId: 'v1->v2',
+          resumo: `Migração automática da v1 concluída (${migrated.alunos.length} alunos, ${migrated.pagamentos.length} pagamentos).`,
+          detalhes: { origem: KEY_V1, destino: KEY_V2 }
+        });
+        saveDbDirect(migrated);
+        return migrated;
+      }
+    } catch (err) {
+      console.error('Erro ao carregar localStorage:', err);
+      setTimeout(() => showToast('Erro ao ler dados locais. Faça um backup antes de continuar.', 'error', 7000), 100);
+    }
+    return createEmptyDb();
+  }
+
+  function saveDbDirect(data) {
+    try {
+      localStorage.setItem(KEY_V2, JSON.stringify(data));
+      return true;
+    } catch (err) {
+      console.error('Erro ao salvar localStorage:', err);
+      showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Exporte um backup!', 'error', 8000);
+      return false;
+    }
+  }
+
+  // --- App State & Indexes (O(1) lookups) ---
+  let db = loadDb();
+  let state = {
+    mesSelecionado: mesAtualLocal(),
+    activeTab: 'dashboard',
+    alunoFiltro: 'todos',
+    extratoAlunoId: null,
+    extratoAno: new Date().getFullYear(),
+    auditLimit: 80,
+    pendingImportData: null,
+    pendingImportFilename: '',
+    dirtyTabs: new Set(['dashboard', 'alunos', 'pagamentos', 'whatsapp', 'auditoria', 'ajustes'])
+  };
+
+  let idx = {
+    alunosById: new Map(),
+    ativos: [],
+    semParticipacao: [],
+    inativos: [],
+    pagByMes: new Map(),
+    pagByAluno: new Map(),
+    pagByAlunoMes: new Map(),
+    ultimoPagoByAluno: new Map()
+  };
+
+  function rebuildIndexes() {
+    const alunosById = new Map();
+    const ativos = [];
+    const semParticipacao = [];
+    const inativos = [];
+
+    for (const a of db.alunos) {
+      alunosById.set(a.id, a);
+      if (a.status === 'ativo') ativos.push(a);
+      else if (a.status === 'sem_participacao') semParticipacao.push(a);
+      else inativos.push(a);
+    }
+
+    const byName = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+    ativos.sort(byName);
+    semParticipacao.sort(byName);
+    inativos.sort(byName);
+
+    const pagByMes = new Map();
+    const pagByAluno = new Map();
+    const pagByAlunoMes = new Map();
+    const ultimoPagoByAluno = new Map();
+
+    for (const p of db.pagamentos) {
+      if (!pagByMes.has(p.mes)) pagByMes.set(p.mes, []);
+      pagByMes.get(p.mes).push(p);
+
+      if (!pagByAluno.has(p.alunoId)) pagByAluno.set(p.alunoId, []);
+      pagByAluno.get(p.alunoId).push(p);
+
+      pagByAlunoMes.set(`${p.alunoId}|${p.mes}`, p);
+
+      const cur = ultimoPagoByAluno.get(p.alunoId);
+      if (!cur || p.mes > cur.mes) ultimoPagoByAluno.set(p.alunoId, p);
+    }
+
+    for (const list of pagByAluno.values()) {
+      list.sort((a, b) => b.mes.localeCompare(a.mes) || b.data.localeCompare(a.data));
+    }
+
+    idx = { alunosById, ativos, semParticipacao, inativos, pagByMes, pagByAluno, pagByAlunoMes, ultimoPagoByAluno };
+  }
+
+  function valorEsperadoAluno(a) {
+    return a && a.valorMensal !== null && a.valorMensal !== undefined
+      ? Number(a.valorMensal)
+      : Number(db.config.valorPadrao);
+  }
+
+  function logAudit(acao, entidade, entidadeId, resumo, detalhes = null) {
+    const ev = {
+      id: uid(),
+      timestamp: new Date().toISOString(),
+      acao,
+      entidade,
+      entidadeId: entidadeId || '',
+      resumo,
+      detalhes,
+      autorEmail: fbUser ? (fbUser.email || '') : '',
+      autorUid: fbUser ? (fbUser.uid || '') : ''
+    };
+    db.auditoria.unshift(ev);
+    if (db.auditoria.length > MAX_AUDITORIA) {
+      db.auditoria.length = MAX_AUDITORIA;
+    }
+    if (fbDb && fbUser && entidade !== 'sistema') {
+      cloudPushAudit(ev);
+    }
+  }
+
+  function commit(tabsToMark = null) {
+    rebuildIndexes();
+    saveDbDirect(db);
+    if (tabsToMark) {
+      tabsToMark.forEach(t => state.dirtyTabs.add(t));
+    } else {
+      ['dashboard', 'alunos', 'pagamentos', 'whatsapp', 'auditoria', 'ajustes'].forEach(t => state.dirtyTabs.add(t));
+    }
+    renderHeaderAndKpis();
+    renderActiveTab();
+  }
+
+  function markAllDirtyAndRender() {
+    ['dashboard', 'alunos', 'pagamentos', 'whatsapp', 'auditoria', 'ajustes'].forEach(t => state.dirtyTabs.add(t));
+    renderHeaderAndKpis();
+    renderActiveTab();
+  }
+
+  // --- Toast & Confirm UI ---
+  function showToast(msg, type = 'ok', duration = 4200, undoFn = null) {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.appendChild(span);
+
+    if (undoFn) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'undo-btn';
+      btn.textContent = 'Desfazer';
+      btn.onclick = () => {
+        el.remove();
+        undoFn();
+      };
+      el.appendChild(btn);
+    }
+
+    $('toastContainer').appendChild(el);
+    setTimeout(() => {
+      if (el.isConnected) el.remove();
+    }, duration);
+  }
+
+  let confirmResolver = null;
+  function confirmDialog(title, message, okLabel = 'Confirmar', okClass = 'danger') {
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+      $('modalConfirmTitulo').textContent = title;
+      $('modalConfirmMsg').textContent = message;
+      const okBtn = $('btnConfirmOk');
+      okBtn.textContent = okLabel;
+      okBtn.className = okClass;
+      openModal('modalConfirm');
+      okBtn.focus();
+    });
+  }
+
+  function resolveConfirm(val) {
+    closeModal('modalConfirm');
+    if (confirmResolver) {
+      const fn = confirmResolver;
+      confirmResolver = null;
+      fn(val);
+    }
+  }
+
+  function openModal(id) {
+    $(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    $(id).classList.remove('open');
+  }
+
+  // --- Calculations for selected month ---
+  function calcMesResumo(mes) {
+    const ativos = idx.ativos;
+    const pagDoMes = idx.pagByMes.get(mes) || [];
+    const ativosIds = new Set(ativos.map(a => a.id));
+
+    let pagosAtivos = 0;
+    let arrecadado = 0;
+    let arrecadadoAtivos = 0;
+    let meta = 0;
+    let aReceber = 0;
+    const porForma = {};
+    const pendentes = [];
+
+    for (const p of pagDoMes) {
+      const val = Number(p.valor || 0);
+      arrecadado += val;
+      if (ativosIds.has(p.alunoId)) arrecadadoAtivos += val;
+      porForma[p.forma] = (porForma[p.forma] || 0) + val;
+    }
+
+    for (const a of ativos) {
+      const esperado = valorEsperadoAluno(a);
+      meta += esperado;
+      const p = idx.pagByAlunoMes.get(`${a.id}|${mes}`);
+      if (p) {
+        pagosAtivos++;
+      } else {
+        aReceber += esperado;
+        pendentes.push(a);
+      }
+    }
+
+    const pct = meta > 0 ? Math.min(100, Math.round((arrecadadoAtivos / meta) * 100)) : (ativos.length ? 0 : 0);
+    const pctQtd = ativos.length > 0 ? Math.round((pagosAtivos / ativos.length) * 100) : 0;
+
+    return {
+      mes,
+      ativos: ativos.length,
+      pagosAtivos,
+      pendentes,
+      pendentesQtd: pendentes.length,
+      arrecadado,
+      arrecadadoAtivos,
+      arrecadadoExtras: Math.max(0, arrecadado - arrecadadoAtivos),
+      meta,
+      aReceber,
+      pct,
+      pctQtd,
+      porForma,
+      totalPagamentos: pagDoMes.length
+    };
+  }
+
+  function calcMesesPendentesAte(aluno, mesRef) {
+    if (!aluno || aluno.status !== 'ativo') return 0;
+    const mesCriacao = (aluno.criadoEm || '').slice(0, 7) || mesRef;
+    const inicio = mesCriacao > shiftMes(mesRef, -11) ? mesCriacao : shiftMes(mesRef, -11);
+    let count = 0;
+    let cur = inicio;
+    let guard = 0;
+    while (cur <= mesRef && guard < 24) {
+      if (!idx.pagByAlunoMes.has(`${aluno.id}|${cur}`)) count++;
+      cur = shiftMes(cur, 1);
+      guard++;
+    }
+    return count;
+  }
+
+  // --- Rendering: Header & KPIs ---
+  function renderHeaderAndKpis() {
+    const cfg = db.config;
+    $('appTitulo').textContent = cfg.titulo || 'Controle de Contribuição';
+    document.title = cfg.titulo || 'Controle de Contribuição';
+    $('appSubtitulo').textContent = `Valor padrão: ${money(cfg.valorPadrao)} · Acerto: dia ${cfg.diaInicioAcerto} a ${cfg.diaFimAcerto}${cfg.responsavel ? ` · ${cfg.responsavel}` : ''}`;
+
+    $('globalMes').value = state.mesSelecionado;
+
+    // Backup status pill
+    const pill = $('btnBackupStatus');
+    const txt = $('backupStatusText');
+    if (!cfg.ultimoBackupEm) {
+      if (db.alunos.length || db.pagamentos.length) {
+        pill.classList.add('warn');
+        txt.textContent = 'Sem backup';
+      } else {
+        pill.classList.remove('warn');
+        txt.textContent = 'Backup ok';
+      }
+    } else {
+      const dias = Math.floor((Date.now() - new Date(cfg.ultimoBackupEm).getTime()) / 86400000);
+      if (dias >= 7) {
+        pill.classList.add('warn');
+        txt.textContent = `Backup há ${dias}d`;
+      } else {
+        pill.classList.remove('warn');
+        txt.textContent = dias === 0 ? 'Backup hoje' : `Backup há ${dias}d`;
+      }
+    }
+
+    const r = calcMesResumo(state.mesSelecionado);
+    $('cAtivos').textContent = r.ativos;
+    const extras = [];
+    if (idx.semParticipacao.length) extras.push(`${idx.semParticipacao.length} sem part.`);
+    extras.push(`${idx.inativos.length} inat.`);
+    $('cAtivosSub').textContent = extras.join(' · ');
+
+    $('cPagos').textContent = r.pagosAtivos;
+    $('cPagosSub').textContent = `${r.pctQtd}% dos ativos`;
+
+    $('cPendentes').textContent = r.pendentesQtd;
+    $('cPendentesSub').textContent = mesLabel(state.mesSelecionado, true);
+
+    $('cValor').textContent = money(r.arrecadado);
+    $('cMetaSub').textContent = `de ${money(r.meta)} previstos`;
+    $('cProgress').style.width = `${r.pct}%`;
+
+    $('cAReceber').textContent = money(r.aReceber);
+    $('cTicketSub').textContent = r.arrecadadoExtras > 0
+      ? `+ ${money(r.arrecadadoExtras)} de não-ativos`
+      : `saldo de ${r.pendentesQtd} pend.`;
+
+    // Tab badges
+    $('badgeAlunos').textContent = db.alunos.length;
+    $('badgePagamentos').textContent = db.pagamentos.length;
+    $('badgeAuditoria').textContent = db.auditoria.length;
+  }
+
+  function renderActiveTab() {
+    const t = state.activeTab;
+    if (!state.dirtyTabs.has(t)) return;
+    if (t === 'dashboard') renderDashboard();
+    else if (t === 'alunos') renderAlunos();
+    else if (t === 'pagamentos') renderPagamentosTab();
+    else if (t === 'whatsapp') renderWhatsApp();
+    else if (t === 'auditoria') renderAuditoria();
+    else if (t === 'ajustes') renderAjustes();
+    state.dirtyTabs.delete(t);
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll('.tab').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panel').forEach(p => {
+      p.classList.toggle('active', p.id === tab);
+    });
+    renderActiveTab();
+  }
+
+  function renderGroupBreakdown(targetId, groupsMap, emptyMsg) {
+    const entries = [...groupsMap.entries()].sort((a, b) => b[1].ativos - a[1].ativos || a[0].localeCompare(b[0], 'pt-BR'));
+    if (!entries.length) {
+      $(targetId).innerHTML = `<div class="empty">${esc(emptyMsg)}</div>`;
+      return;
+    }
+    $(targetId).innerHTML = `<div class="method-list">${entries.map(([label, g]) => {
+      const pct = g.ativos > 0 ? Math.round((g.pagos / g.ativos) * 100) : 0;
+      const barColor = pct === 100 ? '#16804b' : (pct >= 50 ? '#2563eb' : '#d97706');
+      return `<div class="method-row">
+        <div class="method-row-top">
+          <span><strong>${esc(label)}</strong> <span class="small">(${g.pagos}/${g.ativos} pagos)</span></span>
+          <span class="num">${money(g.arrecadado)} <span class="small">(${pct}%)</span></span>
+        </div>
+        <div class="method-bar"><span style="width:${pct}%;background:${barColor}"></span></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  // --- Render: Dashboard ---
+  function renderDashboard() {
+    const r = calcMesResumo(state.mesSelecionado);
+    $('dashTitulo').textContent = `Visão geral — ${mesLabel(state.mesSelecionado)}`;
+    $('dashMethodMes').textContent = mesLabel(state.mesSelecionado, true);
+    $('dashGradMes').textContent = mesLabel(state.mesSelecionado, true);
+    $('dashFaixaMes').textContent = mesLabel(state.mesSelecionado, true);
+
+    if (db.alunos.length === 0) {
+      $('dashEmptyWelcome').innerHTML = `
+        <div class="notice" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span><strong>Bem-vindo!</strong> Nenhum aluno cadastrado ainda. Comece cadastrando o primeiro aluno ou carregue dados de exemplo para testar.</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary sm" id="btnWelcomeDemo">Carregar exemplo</button>
+            <button type="button" class="primary sm" id="btnWelcomeNovo">+ Cadastrar aluno</button>
+          </span>
+        </div>`;
+      $('btnWelcomeNovo').onclick = () => openAlunoModal();
+      $('btnWelcomeDemo').onclick = carregarDadosExemplo;
+    } else {
+      $('dashEmptyWelcome').innerHTML = '';
+    }
+
+    $('goalTitle').textContent = r.pct >= 100 && r.ativos > 0
+      ? 'Meta do mês atingida! 🎉'
+      : `Arrecadação de ${mesLabel(state.mesSelecionado)}`;
+    $('goalMeta').textContent = `${money(r.arrecadadoAtivos)} / ${money(r.meta)} (${r.pct}%)`;
+    $('goalBar').style.width = `${r.pct}%`;
+    $('goalDetail').textContent = r.ativos === 0
+      ? 'Nenhum aluno ativo cadastrado no momento.'
+      : `${r.pagosAtivos} de ${r.ativos} alunos ativos pagaram (${r.pctQtd}%). Faltam ${r.pendentesQtd} (${money(r.aReceber)}).${r.arrecadadoExtras > 0 ? ` Além disso, ${money(r.arrecadadoExtras)} vieram de alunos inativos/sem participação.` : ''}`;
+
+    // Chart (last 6 months ending at selected month)
+    const months = [];
+    for (let i = 5; i >= 0; i--) months.push(shiftMes(state.mesSelecionado, -i));
+    const series = months.map(m => {
+      const pag = (idx.pagByMes.get(m) || []).reduce((s, p) => s + Number(p.valor || 0), 0);
+      return { mes: m, label: mesLabel(m, true), pago: pag, meta: r.meta };
+    });
+    const maxVal = Math.max(100, ...series.map(s => Math.max(s.pago, s.meta)));
+
+    const W = 540, H = 210, padL = 56, padR = 12, padT = 20, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const slotW = plotW / series.length;
+    const barW = Math.min(26, slotW * 0.34);
+
+    let gridLines = '';
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxVal / 4) * i;
+      const y = padT + plotH - (plotH * i) / 4;
+      gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+      gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${esc(val >= 1000 ? `R$${(val / 1000).toFixed(1)}k` : `R$${Math.round(val)}`)}</text>`;
+    }
+
+    let bars = '';
+    series.forEach((s, i) => {
+      const cx = padL + slotW * i + slotW / 2;
+      const hMeta = (s.meta / maxVal) * plotH;
+      const hPago = (s.pago / maxVal) * plotH;
+      const isSel = s.mes === state.mesSelecionado;
+      bars += `<g class="chart-bar-group" data-select-mes="${s.mes}">
+        <title>${esc(mesLabel(s.mes))}: Arrecadado ${money(s.pago)} | Previsto ${money(s.meta)}</title>
+        <rect class="chart-bar-bg" x="${cx - slotW * 0.44}" y="${padT}" width="${slotW * 0.88}" height="${plotH + 24}" rx="6" fill="${isSel ? '#eff6ff' : 'transparent'}"/>
+        <rect x="${cx - barW - 1}" y="${padT + plotH - hMeta}" width="${barW}" height="${Math.max(0, hMeta)}" rx="3" fill="#cbd5e1"/>
+        <rect x="${cx + 1}" y="${padT + plotH - hPago}" width="${barW}" height="${Math.max(0, hPago)}" rx="3" fill="${isSel ? '#2563eb' : '#16804b'}"/>
+        ${s.pago > 0 ? `<text x="${cx + 1 + barW / 2}" y="${Math.max(12, padT + plotH - hPago - 5)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isSel ? '#1d4ed8' : '#14532d'}">${esc(Math.round(s.pago))}</text>` : ''}
+        <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? '#1d4ed8' : '#475569'}">${esc(s.label)}</text>
+      </g>`;
+    });
+
+    $('dashChart').innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução mensal de arrecadação">${gridLines}${bars}</svg>`;
+
+    // Pending quick actions
+    if (!r.pendentes.length) {
+      $('dashPendentes').innerHTML = r.ativos === 0
+        ? '<div class="empty">Nenhum aluno ativo cadastrado.</div>'
+        : `<div class="notice ok">Todos os ${r.ativos} alunos ativos estão em dia em ${esc(mesLabel(state.mesSelecionado))}! 🎉</div>`;
+    } else {
+      const slice = r.pendentes.slice(0, 8);
+      $('dashPendentes').innerHTML = `<div class="pending-list">${slice.map(a => {
+        const val = valorEsperadoAluno(a);
+        const atraso = calcMesesPendentesAte(a, state.mesSelecionado);
+        return `<div class="pending-item">
+          <div class="info">
+            <div class="name">${esc(a.nome)}</div>
+            <div class="meta num">${money(val)}${atraso > 1 ? ` · <span style="color:var(--danger);font-weight:600">${atraso} meses pend.</span>` : ''}</div>
+          </div>
+          <div class="pending-actions">
+            <button type="button" class="secondary sm" data-action="lembrete" data-id="${esc(a.id)}" title="Copiar lembrete para WhatsApp">💬</button>
+            <button type="button" class="primary sm" data-action="quick-pay" data-id="${esc(a.id)}" title="Registrar pagamento Pix agora">Pagar</button>
+          </div>
+        </div>`;
+      }).join('')}</div>${r.pendentes.length > 8 ? `<div class="small" style="margin-top:8px;text-align:right">Mostrando 8 de ${r.pendentes.length} pendentes.</div>` : ''}`;
+    }
+
+    // Breakdown by graduation & age bracket
+    const gradMap = new Map();
+    const faixaMap = new Map();
+    for (const a of idx.ativos) {
+      const gKey = a.graduacao || 'Sem graduação';
+      const fKey = getFaixaEtaria(a.dataNascimento) || 'Idade não informada';
+      const p = idx.pagByAlunoMes.get(`${a.id}|${state.mesSelecionado}`);
+      const paidVal = p ? Number(p.valor || 0) : 0;
+
+      if (!gradMap.has(gKey)) gradMap.set(gKey, { ativos: 0, pagos: 0, arrecadado: 0 });
+      const gObj = gradMap.get(gKey);
+      gObj.ativos++;
+      if (p) { gObj.pagos++; gObj.arrecadado += paidVal; }
+
+      if (!faixaMap.has(fKey)) faixaMap.set(fKey, { ativos: 0, pagos: 0, arrecadado: 0 });
+      const fObj = faixaMap.get(fKey);
+      fObj.ativos++;
+      if (p) { fObj.pagos++; fObj.arrecadado += paidVal; }
+    }
+    renderGroupBreakdown('dashGraduacoes', gradMap, 'Nenhum aluno ativo cadastrado.');
+    renderGroupBreakdown('dashFaixas', faixaMap, 'Nenhum aluno ativo cadastrado.');
+
+    // Breakdown by payment method
+    const entries = Object.entries(r.porForma).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) {
+      $('dashFormas').innerHTML = '<div class="empty">Nenhum pagamento registrado neste mês.</div>';
+    } else {
+      const total = r.arrecadado || 1;
+      $('dashFormas').innerHTML = `<div class="method-list">${entries.map(([k, v]) => {
+        const pct = Math.round((v / total) * 100);
+        return `<div class="method-row">
+          <div class="method-row-top"><span>${esc(FORMAS_META[k] || k)} (${pct}%)</span><span class="num">${money(v)}</span></div>
+          <div class="method-bar"><span style="width:${pct}%"></span></div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    // Recent audit activity
+    const recent = db.auditoria.slice(0, 6);
+    if (!recent.length) {
+      $('dashAtividades').innerHTML = '<div class="empty">Nenhuma atividade registrada ainda.</div>';
+    } else {
+      $('dashAtividades').innerHTML = `<div class="activity-list">${recent.map(ev => {
+        const m = ACAO_META[ev.acao] || { icon: '•', label: ev.acao };
+        return `<div class="activity-item">
+          <div class="activity-icon" aria-hidden="true">${m.icon}</div>
+          <div class="activity-body">
+            <div>${esc(ev.resumo)}</div>
+            <div class="activity-time">${esc(formatDateTimeBR(ev.timestamp))}</div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+  }
+
+  function syncGroupFilterOptions() {
+    const grads = [...new Set([...getGraduacoesConfig(), ...db.alunos.map(a => a.graduacao).filter(Boolean)])];
+    const faixas = getFaixasConfig().map(f => f.nome);
+
+    const fillSel = (id, firstLabel, items, allowUnsetLabel = null) => {
+      const el = $(id);
+      if (!el) return;
+      const cur = el.value;
+      let html = `<option value="">${esc(firstLabel)}</option>`;
+      html += items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (allowUnsetLabel) html += `<option value="__sem__">${esc(allowUnsetLabel)}</option>`;
+      el.innerHTML = html;
+      if ([...el.options].some(o => o.value === cur)) el.value = cur;
+    };
+
+    fillSel('alunoGradFiltro', 'Todas as graduações', grads, 'Sem graduação');
+    fillSel('alunoFaixaFiltro', 'Todas as faixas', faixas, 'Não informada');
+    fillSel('waGradFiltro', 'Todas as graduações', grads, 'Sem graduação');
+    fillSel('waFaixaFiltro', 'Todas as faixas', faixas, 'Não informada');
+  }
+
+  // --- Render: Alunos ---
+  function renderAlunos() {
+    syncGroupFilterOptions();
+    $('alunosSubtitulo').textContent = `Situação de pagamento referente a ${mesLabel(state.mesSelecionado)}.`;
+    document.querySelectorAll('#alunoChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === state.alunoFiltro);
+    });
+
+    const q = ($('alunoBusca').value || '').trim().toLowerCase();
+    const gradF = $('alunoGradFiltro').value || '';
+    const faixaF = $('alunoFaixaFiltro').value || '';
+    const ordem = $('alunoOrdem').value || 'nome_asc';
+    const mes = state.mesSelecionado;
+
+    let list = db.alunos.filter(a => {
+      const faixa = getFaixaEtaria(a.dataNascimento) || '';
+      if (gradF === '__sem__' && a.graduacao) return false;
+      if (gradF && gradF !== '__sem__' && a.graduacao !== gradF) return false;
+      if (faixaF === '__sem__' && faixa) return false;
+      if (faixaF && faixaF !== '__sem__' && faixa !== faixaF) return false;
+      if (q) {
+        const hay = `${a.nome} ${a.graduacao} ${faixa} ${a.telefone} ${a.obs}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      const pagoMes = idx.pagByAlunoMes.has(`${a.id}|${mes}`);
+      if (state.alunoFiltro === 'ativo') return a.status === 'ativo';
+      if (state.alunoFiltro === 'inativo') return a.status === 'inativo';
+      if (state.alunoFiltro === 'sem_participacao') return a.status === 'sem_participacao';
+      if (state.alunoFiltro === 'pago_mes') return a.status === 'ativo' && pagoMes;
+      if (state.alunoFiltro === 'pendente_mes') return a.status === 'ativo' && !pagoMes;
+      return true;
+    });
+
+    const gradOrder = getGraduacoesConfig();
+    list.sort((a, b) => {
+      if (ordem === 'nome_desc') return b.nome.localeCompare(a.nome, 'pt-BR');
+      if (ordem === 'graduacao') {
+        const ga = gradOrder.indexOf(a.graduacao);
+        const gb = gradOrder.indexOf(b.graduacao);
+        const oa = ga === -1 ? 999 : ga;
+        const ob = gb === -1 ? 999 : gb;
+        return oa - ob || (a.graduacao || '').localeCompare(b.graduacao || '', 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR');
+      }
+      if (ordem === 'idade_asc' || ordem === 'idade_desc') {
+        const ia = calcIdade(a.dataNascimento);
+        const ib = calcIdade(b.dataNascimento);
+        if (ia === null && ib === null) return a.nome.localeCompare(b.nome, 'pt-BR');
+        if (ia === null) return 1;
+        if (ib === null) return -1;
+        return ordem === 'idade_asc' ? ia - ib : ib - ia;
+      }
+      if (ordem === 'status_mes') {
+        const pa = a.status === 'ativo' && !idx.pagByAlunoMes.has(`${a.id}|${mes}`) ? 0 : (a.status === 'ativo' ? 1 : 2);
+        const pb = b.status === 'ativo' && !idx.pagByAlunoMes.has(`${b.id}|${mes}`) ? 0 : (b.status === 'ativo' ? 1 : 2);
+        return pa - pb || a.nome.localeCompare(b.nome, 'pt-BR');
+      }
+      if (ordem === 'ultimo_pago') {
+        const ua = idx.ultimoPagoByAluno.get(a.id)?.mes || '';
+        const ub = idx.ultimoPagoByAluno.get(b.id)?.mes || '';
+        return ub.localeCompare(ua) || a.nome.localeCompare(b.nome, 'pt-BR');
+      }
+      if (ordem === 'criado_desc') {
+        return (b.criadoEm || '').localeCompare(a.criadoEm || '');
+      }
+      return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+
+    if (!list.length) {
+      $('listaAlunos').innerHTML = `<div class="empty"><strong>Nenhum aluno encontrado</strong>${db.alunos.length ? 'Ajuste a busca ou filtro selecionado.' : 'Clique em "+ Novo aluno" para começar.'}</div>`;
+      return;
+    }
+
+    const rows = list.map(a => {
+      const sm = STATUS_META[a.status] || STATUS_META.ativo;
+      const pagMes = idx.pagByAlunoMes.get(`${a.id}|${mes}`);
+      const ultimo = idx.ultimoPagoByAluno.get(a.id);
+      const valEsp = valorEsperadoAluno(a);
+      const pendCount = a.status === 'ativo' ? calcMesesPendentesAte(a, mes) : 0;
+      const idade = calcIdade(a.dataNascimento);
+      const faixa = getFaixaEtaria(a.dataNascimento);
+
+      let statusMesHtml = '<span class="badge off">N/A</span>';
+      if (a.status === 'ativo') {
+        statusMesHtml = pagMes
+          ? `<span class="badge ok">✅ Pago · ${money(pagMes.valor)}</span>`
+          : `<span class="badge warn">⏳ Pendente${pendCount > 1 ? ` (${pendCount}m)` : ''}</span>`;
+      } else if (pagMes) {
+        statusMesHtml = `<span class="badge info">Pago · ${money(pagMes.valor)}</span>`;
+      }
+
+      const grupoHtml = `${a.graduacao ? `<span class="badge info">${esc(a.graduacao)}</span>` : '<span class="small">—</span>'}${idade !== null ? `<div class="cell-sub">${idade} anos${faixa ? ` · ${esc(faixa)}` : ''}</div>` : ''}`;
+
+      return `<tr>
+        <td>
+          <div class="cell-title">${esc(a.nome)}</div>
+          <div class="cell-sub">${[a.telefone ? esc(a.telefone) : '', a.valorMensal !== null ? `Valor: ${money(valEsp)}` : '', a.obs ? esc(a.obs) : ''].filter(Boolean).join(' · ') || '—'}</div>
+        </td>
+        <td>${grupoHtml}</td>
+        <td><span class="badge ${sm.cls}">${esc(sm.label)}</span></td>
+        <td>${statusMesHtml}</td>
+        <td>${ultimo ? `${esc(mesLabel(ultimo.mes, true))}<div class="cell-sub">${esc(formatDataBR(ultimo.data))}</div>` : '<span class="small">—</span>'}</td>
+        <td>
+          <div class="td-actions">
+            ${a.status === 'ativo' && !pagMes ? `<button type="button" class="primary sm" data-action="quick-pay" data-id="${esc(a.id)}" title="Registrar pagamento rápido (Pix)">⚡ Pagar</button>` : ''}
+            <button type="button" class="secondary sm" data-action="extrato" data-id="${esc(a.id)}" title="Ver extrato anual e auditoria">Extrato</button>
+            <button type="button" class="secondary sm" data-action="edit-aluno" data-id="${esc(a.id)}" title="Editar dados do aluno">Editar</button>
+            <button type="button" class="secondary sm" data-action="pay-form" data-id="${esc(a.id)}" title="Abrir formulário completo de pagamento">💰</button>
+            <button type="button" class="danger-ghost sm" data-action="del-aluno" data-id="${esc(a.id)}" title="Excluir aluno">Excluir</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    $('listaAlunos').innerHTML = `<div class="table-responsive"><table>
+      <thead><tr><th>Aluno</th><th>Graduação / Idade</th><th>Cadastro</th><th>${esc(mesLabel(mes, true))}</th><th>Último pago</th><th>Ações</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="small" style="margin-top:8px">Exibindo ${list.length} de ${db.alunos.length} aluno(s).</div>`;
+  }
+
+  // --- Render: Pagamentos ---
+  function populatePagAlunoSelect(selectedId = null) {
+    const sel = $('pagAluno');
+    const keep = selectedId ?? sel.value;
+    const ativos = [...idx.ativos];
+    const outros = [...idx.semParticipacao, ...idx.inativos];
+
+    let html = '';
+    if (!db.alunos.length) {
+      html = '<option value="">Cadastre um aluno primeiro</option>';
+    } else {
+      if (ativos.length) {
+        html += `<optgroup label="Ativos">${ativos.map(a => `<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('')}</optgroup>`;
+      }
+      if (outros.length) {
+        html += `<optgroup label="Outros (inativos / sem participação)">${outros.map(a => `<option value="${esc(a.id)}">${esc(a.nome)} (${STATUS_META[a.status].label})</option>`).join('')}</optgroup>`;
+      }
+    }
+    sel.innerHTML = html;
+    if (keep && idx.alunosById.has(keep)) sel.value = keep;
+  }
+
+  function updatePagExistingNotice() {
+    const editId = $('pagEditId').value;
+    const alunoId = $('pagAluno').value;
+    const mes = $('pagMes').value;
+    const box = $('pagExistingNotice');
+
+    if (editId) {
+      box.innerHTML = `<div class="notice">Você está editando um pagamento existente. As alterações ficarão registradas na auditoria.</div>`;
+      return;
+    }
+    if (alunoId && mes) {
+      const existing = idx.pagByAlunoMes.get(`${alunoId}|${mes}`);
+      if (existing) {
+        box.innerHTML = `<div class="notice warn">Já existe um pagamento de <strong>${money(existing.valor)}</strong> em <strong>${formatDataBR(existing.data)}</strong> (${esc(FORMAS_META[existing.forma] || existing.forma)}) para este aluno em ${esc(mesLabel(mes))}. Ao salvar, ele será <strong>atualizado</strong> (com histórico na auditoria).</div>`;
+        return;
+      }
+    }
+    box.innerHTML = '';
+  }
+
+  function renderPagamentosTab() {
+    const keepAluno = $('pagAluno').value;
+    populatePagAlunoSelect(keepAluno || null);
+
+    if (!$('pagMes').value) $('pagMes').value = state.mesSelecionado;
+    if (!$('pagData').value) $('pagData').value = hojeLocal();
+    if (!$('pagValor').value && $('pagAluno').value) {
+      const a = idx.alunosById.get($('pagAluno').value);
+      $('pagValor').value = String(valorEsperadoAluno(a)).replace('.', ',');
+    } else if (!$('pagValor').value) {
+      $('pagValor').value = String(db.config.valorPadrao).replace('.', ',');
+    }
+    updatePagExistingNotice();
+
+    // Populate month filter
+    const meses = [...new Set(db.pagamentos.map(p => p.mes))].sort().reverse();
+    const curMesFiltro = $('histMes').value;
+    $('histMes').innerHTML = '<option value="">Todos os meses</option>' +
+      meses.map(m => `<option value="${esc(m)}">${esc(mesLabel(m))}</option>`).join('');
+    if (meses.includes(curMesFiltro)) $('histMes').value = curMesFiltro;
+
+    renderHistoricoTable();
+  }
+
+  function renderHistoricoTable() {
+    const q = ($('histBusca').value || '').trim().toLowerCase();
+    const m = $('histMes').value || '';
+    const f = $('histForma').value || '';
+
+    const list = db.pagamentos.filter(p => {
+      if (m && p.mes !== m) return false;
+      if (f && p.forma !== f) return false;
+      if (q) {
+        const a = idx.alunosById.get(p.alunoId);
+        const hay = `${a ? a.nome : 'removido'} ${p.referencia} ${p.mes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => b.mes.localeCompare(a.mes) || b.data.localeCompare(a.data) || (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+
+    if (!list.length) {
+      $('listaHistorico').innerHTML = '<div class="empty"><strong>Nenhum pagamento encontrado</strong>Registre um pagamento acima ou ajuste os filtros.</div>';
+      return;
+    }
+
+    const total = list.reduce((s, p) => s + Number(p.valor || 0), 0);
+    const rows = list.map(p => {
+      const a = idx.alunosById.get(p.alunoId);
+      return `<tr>
+        <td>
+          <div class="cell-title">${a ? esc(a.nome) : '<span style="color:var(--danger)">[Aluno removido]</span>'}</div>
+          ${p.referencia ? `<div class="cell-sub">${esc(p.referencia)}</div>` : ''}
+        </td>
+        <td>${esc(mesLabel(p.mes))}</td>
+        <td><span class="badge info">${esc(FORMAS_META[p.forma] || p.forma)}</span></td>
+        <td class="num text-right"><strong>${money(p.valor)}</strong></td>
+        <td>
+          ${esc(formatDataBR(p.data))}
+          <div class="cell-sub">Reg.: ${esc(formatDateTimeBR(p.atualizadoEm || p.criadoEm))}</div>
+        </td>
+        <td>
+          <div class="td-actions">
+            <button type="button" class="secondary sm" data-action="edit-pag" data-id="${esc(p.id)}">Editar</button>
+            <button type="button" class="danger-ghost sm" data-action="del-pag" data-id="${esc(p.id)}">Excluir</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    $('listaHistorico').innerHTML = `<div class="table-responsive"><table>
+      <thead><tr><th>Aluno / Referência</th><th>Competência</th><th>Forma</th><th class="text-right">Valor</th><th>Pago em</th><th>Ações</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="3">${list.length} pagamento(s) listado(s)</td><td class="num text-right">${money(total)}</td><td colspan="2"></td></tr></tfoot>
+    </table></div>`;
+  }
+
+  // --- Render: WhatsApp ---
+  function renderWhatsApp() {
+    syncGroupFilterOptions();
+    if (!$('waMes').value) $('waMes').value = state.mesSelecionado;
+    if (!$('waValor').value) $('waValor').value = String(db.config.valorPadrao).replace('.', ',');
+    gerarWhatsApp();
+  }
+
+  function gerarWhatsApp() {
+    const mes = $('waMes').value || state.mesSelecionado;
+    const valor = parseValor($('waValor').value);
+    const valExibido = Number.isFinite(valor) ? valor : db.config.valorPadrao;
+    const gradF = $('waGradFiltro').value || '';
+    const faixaF = $('waFaixaFiltro').value || '';
+    const agruparGrad = $('waAgruparGrad').checked;
+    const apenasPendentes = $('waApenasPendentes').checked;
+    const incluirSemPart = $('waIncluirSemPart').checked;
+    const incluirResumo = $('waIncluirResumo').checked;
+    const incluirPix = $('waIncluirPix').checked;
+    const incluirData = $('waIncluirData').checked;
+    const rodape = $('waRodape').value.trim();
+
+    const matchesGroup = a => {
+      const faixa = getFaixaEtaria(a.dataNascimento) || '';
+      if (gradF === '__sem__' && a.graduacao) return false;
+      if (gradF && gradF !== '__sem__' && a.graduacao !== gradF) return false;
+      if (faixaF === '__sem__' && faixa) return false;
+      if (faixaF && faixaF !== '__sem__' && faixa !== faixaF) return false;
+      return true;
+    };
+
+    const ativos = idx.ativos.filter(matchesGroup);
+    const semPart = incluirSemPart ? idx.semParticipacao.filter(matchesGroup) : [];
+    const nomeMes = mesNome(mes);
+
+    let pagosCount = 0;
+    let arrecadadoGrupo = 0;
+    let metaGrupo = 0;
+    for (const a of ativos) {
+      metaGrupo += valorEsperadoAluno(a);
+      const p = idx.pagByAlunoMes.get(`${a.id}|${mes}`);
+      if (p) { pagosCount++; arrecadadoGrupo += Number(p.valor || 0); }
+    }
+    const pendentesCount = ativos.length - pagosCount;
+    const pctGrupo = ativos.length > 0 ? Math.round((pagosCount / ativos.length) * 100) : 0;
+
+    const filtroLabels = [];
+    if (gradF) filtroLabels.push(gradF === '__sem__' ? 'Sem graduação' : gradF);
+    if (faixaF) filtroLabels.push(faixaF === '__sem__' ? 'Idade não informada' : faixaF);
+
+    const lines = [];
+    lines.push(`📋 *${(db.config.titulo || 'CONTROLE DE CONTRIBUIÇÃO').toUpperCase()} — ${mesLabel(mes).toUpperCase()}*`);
+    if (filtroLabels.length) lines.push(`🏷️ Grupo: *${filtroLabels.join(' · ')}*`);
+    lines.push(`💰 Valor: *${money(valExibido)}*`);
+    lines.push(`📅 Acerto: dia *${db.config.diaInicioAcerto} a ${db.config.diaFimAcerto}* de ${nomeMes}`);
+    if (incluirPix && db.config.chavePix) {
+      lines.push(`🔑 Pix: ${db.config.chavePix}`);
+    }
+    lines.push('');
+
+    const listaAtivosExibir = apenasPendentes
+      ? ativos.filter(a => !idx.pagByAlunoMes.has(`${a.id}|${mes}`))
+      : ativos;
+    const listaSemPartExibir = apenasPendentes ? [] : semPart;
+    const todosExibir = [...listaAtivosExibir, ...listaSemPartExibir];
+
+    if (!ativos.length && !semPart.length) {
+      lines.push('_(Nenhum aluno encontrado para este filtro)_');
+    } else if (apenasPendentes && !listaAtivosExibir.length) {
+      lines.push('🎉 Todos os alunos ativos deste grupo estão pagos neste mês!');
+    } else {
+      const maxLen = Math.min(20, Math.max(12, ...todosExibir.map(a => a.nome.length)));
+      const renderBlock = (arr, isSemPartList = false) => {
+        for (const a of arr) {
+          const nome = a.nome.length > maxLen ? a.nome.slice(0, maxLen - 1) + '…' : a.nome;
+          const statusTxt = isSemPartList ? '⛔ Sem part.' : (idx.pagByAlunoMes.has(`${a.id}|${mes}`) ? '✅ Pago' : '⏳ Pendente');
+          lines.push(`${nome.padEnd(maxLen)} | ${statusTxt}`);
+        }
+      };
+
+      lines.push('```');
+      if (agruparGrad && !gradF) {
+        const order = getGraduacoesConfig();
+        const buckets = new Map();
+        for (const a of listaAtivosExibir) {
+          const k = a.graduacao || 'Sem graduação';
+          if (!buckets.has(k)) buckets.set(k, { ativos: [], semPart: [] });
+          buckets.get(k).ativos.push(a);
+        }
+        for (const a of listaSemPartExibir) {
+          const k = a.graduacao || 'Sem graduação';
+          if (!buckets.has(k)) buckets.set(k, { ativos: [], semPart: [] });
+          buckets.get(k).semPart.push(a);
+        }
+        const sortedKeys = [...buckets.keys()].sort((x, y) => {
+          const ix = order.indexOf(x), iy = order.indexOf(y);
+          return (ix === -1 ? 999 : ix) - (iy === -1 ? 999 : iy) || x.localeCompare(y, 'pt-BR');
+        });
+        sortedKeys.forEach((k, i) => {
+          if (i > 0) lines.push('');
+          lines.push(`[ ${k.toUpperCase()} ]`);
+          lines.push('─'.repeat(maxLen + 14));
+          const b = buckets.get(k);
+          renderBlock(b.ativos, false);
+          renderBlock(b.semPart, true);
+        });
+      } else {
+        lines.push(`${'ALUNO'.padEnd(maxLen)} | STATUS`);
+        lines.push('─'.repeat(maxLen + 14));
+        renderBlock(listaAtivosExibir, false);
+        renderBlock(listaSemPartExibir, true);
+      }
+      lines.push('```');
+    }
+
+    if (incluirResumo) {
+      lines.push('');
+      lines.push(`📊 *Resumo:* ${pagosCount}/${ativos.length} pagos (${pctGrupo}%) · ${pendentesCount} pendente(s)`);
+      lines.push(`💵 *Arrecadado:* ${money(arrecadadoGrupo)} de ${money(metaGrupo)}`);
+    }
+
+    if (!apenasPendentes) {
+      lines.push('');
+      lines.push(`✅ Pago  |  ⏳ Pendente${semPart.length ? '  |  ⛔ Sem participação' : ''}`);
+    }
+    if (rodape) {
+      lines.push('');
+      lines.push(rodape);
+    }
+    if (incluirData) {
+      lines.push(`_Atualizado em ${formatDateTimeBR(new Date().toISOString())}_`);
+    }
+
+    const texto = lines.join('\n');
+    $('saidaWhatsApp').textContent = texto;
+    $('waChars').textContent = `${texto.length} caracteres`;
+  }
+
+  // --- Render: Auditoria ---
+  function renderAuditoria() {
+    const q = ($('auditBusca').value || '').trim().toLowerCase();
+    const ent = $('auditEntidade').value || '';
+    const acao = $('auditAcao').value || '';
+
+    const filtered = db.auditoria.filter(ev => {
+      if (ent && ev.entidade !== ent) return false;
+      if (acao && ev.acao !== acao) return false;
+      if (q) {
+        const hay = `${ev.resumo} ${ev.entidade} ${ev.acao} ${JSON.stringify(ev.detalhes || '')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      $('listaAuditoria').innerHTML = '<div class="empty"><strong>Nenhum evento de auditoria</strong>As ações realizadas no sistema aparecerão aqui automaticamente.</div>';
+      $('btnAuditMais').style.display = 'none';
+      return;
+    }
+
+    const shown = filtered.slice(0, state.auditLimit);
+    const rows = shown.map(ev => {
+      const m = ACAO_META[ev.acao] || { label: ev.acao, icon: '•', cls: 'off' };
+      const detHtml = ev.detalhes
+        ? `<details class="audit-details"><summary>Ver detalhes</summary><pre>${esc(JSON.stringify(ev.detalhes, null, 2))}</pre></details>`
+        : '<span class="small">—</span>';
+      return `<tr>
+        <td style="white-space:nowrap"><div class="num" style="font-size:12.5px">${esc(formatDateTimeBR(ev.timestamp))}</div>${ev.autorEmail ? `<div class="cell-sub">${esc(ev.autorEmail)}</div>` : ''}</td>
+        <td><span class="badge ${m.cls}">${m.icon} ${esc(m.label)}</span></td>
+        <td><span class="badge off">${esc(ev.entidade)}</span></td>
+        <td>${esc(ev.resumo)}</td>
+        <td>${detHtml}</td>
+      </tr>`;
+    }).join('');
+
+    $('listaAuditoria').innerHTML = `<div class="table-responsive"><table>
+      <thead><tr><th>Data / Hora</th><th>Ação</th><th>Entidade</th><th>Descrição</th><th>Detalhes</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="small" style="margin-top:8px">Exibindo ${shown.length} de ${filtered.length} evento(s) (limite armazenado: ${MAX_AUDITORIA}).</div>`;
+
+    $('btnAuditMais').style.display = filtered.length > state.auditLimit ? 'inline-flex' : 'none';
+  }
+
+  // --- Render: Ajustes ---
+  function renderAjustes() {
+    $('stAlunos').textContent = db.alunos.length;
+    $('stPagamentos').textContent = db.pagamentos.length;
+    $('stAuditoria').textContent = db.auditoria.length;
+
+    const bytes = (localStorage.getItem(KEY_V2) || '').length * 2;
+    const kb = (bytes / 1024).toFixed(1);
+    $('stStorage').textContent = `${kb} KB`;
+
+    const c = db.config;
+    $('cfgTitulo').value = c.titulo || '';
+    $('cfgValor').value = String(c.valorPadrao).replace('.', ',');
+    $('cfgResponsavel').value = c.responsavel || '';
+    $('cfgDiaIni').value = c.diaInicioAcerto;
+    $('cfgDiaFim').value = c.diaFimAcerto;
+    $('cfgPix').value = c.chavePix || '';
+    $('cfgGraduacoes').value = getGraduacoesConfig().join('\n');
+    $('cfgFaixas').value = getFaixasConfig().map(f => `${f.nome}: ${f.min}-${f.max}`).join('\n');
+    renderCloudPanel();
+
+    const bInfo = $('lastBackupInfo');
+    if (c.ultimoBackupEm) {
+      const dias = Math.floor((Date.now() - new Date(c.ultimoBackupEm).getTime()) / 86400000);
+      bInfo.className = dias >= 7 ? 'notice warn' : 'notice ok';
+      bInfo.innerHTML = `Último backup exportado em <strong>${esc(formatDateTimeBR(c.ultimoBackupEm))}</strong> (${dias === 0 ? 'hoje' : `há ${dias} dia(s)`}).`;
+    } else {
+      bInfo.className = 'notice warn';
+      bInfo.innerHTML = `Nenhum backup exportado ainda. Recomendamos exportar regularmente para não perder seus dados.`;
+    }
+
+    // Integrity check
+    const orfaos = db.pagamentos.filter(p => !idx.alunosById.has(p.alunoId)).length;
+    const seen = new Set();
+    let duplicados = 0;
+    for (const p of db.pagamentos) {
+      const k = `${p.alunoId}|${p.mes}`;
+      if (seen.has(k)) duplicados++;
+      seen.add(k);
+    }
+    const invalidos = db.pagamentos.filter(p => !Number.isFinite(Number(p.valor)) || Number(p.valor) < 0).length;
+
+    if (orfaos || duplicados || invalidos) {
+      $('integridadeBox').innerHTML = `<div class="notice warn" style="margin-bottom:14px"><strong>Verificação de integridade:</strong> encontrados ${orfaos} pagamento(s) sem aluno vinculado, ${duplicados} duplicidade(s) aluno/mês e ${invalidos} valor(es) inválido(s).</div>`;
+    } else {
+      $('integridadeBox').innerHTML = `<div class="notice ok" style="margin-bottom:14px"><strong>Integridade da base verificada:</strong> nenhum pagamento órfão, duplicado ou inválido encontrado.</div>`;
+    }
+  }
+
+  // --- Actions: Alunos ---
+  function updateAlunoIdadeHint() {
+    const dt = $('alunoNascimento').value;
+    const idade = calcIdade(dt);
+    const faixa = getFaixaEtaria(dt);
+    $('alunoIdadeHint').textContent = idade !== null
+      ? `${idade} anos · Faixa: ${faixa || '—'}`
+      : 'Calcula idade e faixa etária automaticamente.';
+  }
+
+  function openAlunoModal(id = null) {
+    const a = id ? idx.alunosById.get(id) : null;
+    const gradSel = $('alunoGraduacao');
+    const grads = [...new Set([...getGraduacoesConfig(), ...(a && a.graduacao ? [a.graduacao] : [])])];
+    gradSel.innerHTML = '<option value="">Sem graduação definida</option>' +
+      grads.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+
+    $('modalAlunoTitulo').textContent = a ? `Editar aluno` : 'Novo aluno';
+    $('btnSalvarAluno').textContent = a ? 'Salvar alterações' : 'Cadastrar aluno';
+    $('alunoEditId').value = a ? a.id : '';
+    $('alunoNome').value = a ? a.nome : '';
+    $('alunoGraduacao').value = a ? (a.graduacao || '') : '';
+    $('alunoNascimento').value = a ? (a.dataNascimento || '') : '';
+    updateAlunoIdadeHint();
+    $('alunoTelefone').value = a ? a.telefone : '';
+    $('alunoStatus').value = a ? a.status : 'ativo';
+    $('alunoValorMensal').value = a && a.valorMensal !== null ? String(a.valorMensal).replace('.', ',') : '';
+    $('alunoValorHint').textContent = `Em branco usa o valor padrão (${money(db.config.valorPadrao)}).`;
+    $('alunoObs').value = a ? a.obs : '';
+    openModal('modalAluno');
+    setTimeout(() => $('alunoNome').focus(), 40);
+  }
+
+  function handleSaveAluno(e) {
+    e.preventDefault();
+    const id = $('alunoEditId').value;
+    const nome = $('alunoNome').value.trim();
+    if (!nome) {
+      showToast('Informe o nome do aluno.', 'warn');
+      $('alunoNome').focus();
+      return;
+    }
+    const rawVm = $('alunoValorMensal').value.trim();
+    let valorMensal = null;
+    if (rawVm !== '') {
+      const parsed = parseValor(rawVm);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        showToast('Valor mensal personalizado inválido.', 'warn');
+        $('alunoValorMensal').focus();
+        return;
+      }
+      valorMensal = parsed;
+    }
+
+    const payload = {
+      nome,
+      graduacao: $('alunoGraduacao').value || '',
+      dataNascimento: $('alunoNascimento').value || '',
+      telefone: $('alunoTelefone').value.trim(),
+      status: $('alunoStatus').value,
+      valorMensal,
+      obs: $('alunoObs').value.trim()
+    };
+    const now = new Date().toISOString();
+
+    if (id) {
+      const a = idx.alunosById.get(id);
+      if (!a) return;
+      const antes = { nome: a.nome, graduacao: a.graduacao, dataNascimento: a.dataNascimento, telefone: a.telefone, status: a.status, valorMensal: a.valorMensal, obs: a.obs };
+      Object.assign(a, payload, { atualizadoEm: now });
+      const mudouStatus = antes.status !== a.status;
+      logAudit(
+        mudouStatus && JSON.stringify({ ...antes, status: '' }) === JSON.stringify({ ...payload, status: '' }) ? 'STATUS' : 'EDICAO',
+        'aluno', a.id,
+        `Aluno "${a.nome}" atualizado${mudouStatus ? ` (${STATUS_META[antes.status].label} → ${STATUS_META[a.status].label})` : ''}.`,
+        { antes, depois: payload }
+      );
+      closeModal('modalAluno');
+      commit();
+      cloudUpsertAluno(a);
+      showToast(`Aluno "${a.nome}" atualizado.`, 'ok');
+    } else {
+      const novo = normalizeAluno({ ...payload, id: uid(), criadoEm: now, atualizadoEm: now });
+      db.alunos.push(novo);
+      logAudit('CADASTRO', 'aluno', novo.id, `Aluno "${novo.nome}" cadastrado (${novo.graduacao || 'sem graduação'} · ${STATUS_META[novo.status].label}).`, { depois: payload });
+      closeModal('modalAluno');
+      commit();
+      cloudUpsertAluno(novo);
+      showToast(`Aluno "${novo.nome}" cadastrado com sucesso!`, 'ok');
+    }
+  }
+
+  async function deleteAluno(id) {
+    const a = idx.alunosById.get(id);
+    if (!a) return;
+    const pags = idx.pagByAluno.get(id) ? [...idx.pagByAluno.get(id)] : [];
+    const ok = await confirmDialog(
+      'Excluir aluno',
+      `Excluir "${a.nome}"${pags.length ? ` e seus ${pags.length} pagamento(s) registrado(s)` : ''}? Você poderá desfazer por alguns segundos.`
+    );
+    if (!ok) return;
+
+    db.alunos = db.alunos.filter(x => x.id !== id);
+    db.pagamentos = db.pagamentos.filter(p => p.alunoId !== id);
+    logAudit('EXCLUSAO', 'aluno', id, `Aluno "${a.nome}" excluído (${pags.length} pagamento(s) removido(s)).`, { aluno: a, pagamentosRemovidos: pags.length });
+    commit();
+    cloudDeleteAluno(id);
+
+    showToast(`Aluno "${a.nome}" excluído.`, 'warn', 7000, () => {
+      db.alunos.push(a);
+      db.pagamentos.push(...pags);
+      logAudit('RESTAURACAO', 'aluno', a.id, `Exclusão do aluno "${a.nome}" desfeita (${pags.length} pagamento(s) restaurado(s)).`);
+      commit();
+      cloudUpsertAluno(a);
+      pags.forEach(p => cloudUpsertPagamento(p));
+      showToast(`Aluno "${a.nome}" restaurado!`, 'ok');
+    });
+  }
+
+  // --- Actions: Pagamentos ---
+  function quickPay(alunoId, mes = state.mesSelecionado) {
+    const a = idx.alunosById.get(alunoId);
+    if (!a) return;
+    const existing = idx.pagByAlunoMes.get(`${alunoId}|${mes}`);
+    if (existing) {
+      showToast(`${a.nome} já pagou ${mesLabel(mes, true)}.`, 'info');
+      return;
+    }
+    const valor = valorEsperadoAluno(a);
+    const now = new Date().toISOString();
+    const novo = normalizePagamento({
+      id: uid(),
+      alunoId,
+      mes,
+      valor,
+      data: hojeLocal(),
+      forma: 'pix',
+      referencia: 'Pagamento rápido',
+      criadoEm: now,
+      atualizadoEm: now
+    });
+    db.pagamentos.push(novo);
+    logAudit('PAGAMENTO_CRIADO', 'pagamento', novo.id, `Pagamento rápido de ${money(valor)} para "${a.nome}" (${mesLabel(mes)}).`, { depois: novo });
+    commit();
+    cloudUpsertPagamento(novo);
+
+    showToast(`Pago: ${a.nome} (${money(valor)}) em ${mesLabel(mes, true)}.`, 'ok', 6500, () => {
+      db.pagamentos = db.pagamentos.filter(p => p.id !== novo.id);
+      logAudit('RESTAURACAO', 'pagamento', novo.id, `Pagamento rápido de "${a.nome}" (${mesLabel(mes)}) desfeito.`);
+      commit();
+      cloudDeletePagamento(novo.id, novo);
+      showToast('Pagamento desfeito.', 'info');
+    });
+  }
+
+  function openPaymentFormFor(alunoId, mes = state.mesSelecionado, pagId = null) {
+    closeModal('modalExtrato');
+    switchTab('pagamentos');
+    populatePagAlunoSelect(alunoId);
+
+    const p = pagId ? db.pagamentos.find(x => x.id === pagId) : null;
+    if (p) {
+      $('pagEditId').value = p.id;
+      $('pagAluno').value = p.alunoId;
+      $('pagMes').value = p.mes;
+      $('pagValor').value = String(p.valor).replace('.', ',');
+      $('pagData').value = p.data;
+      $('pagForma').value = p.forma;
+      $('pagRef').value = p.referencia || '';
+      $('pagFormTitulo').textContent = 'Editar pagamento';
+      $('btnSalvarPagamento').textContent = 'Salvar alterações';
+      $('btnLimparPagForm').style.display = 'inline-flex';
+    } else {
+      const a = idx.alunosById.get(alunoId);
+      $('pagEditId').value = '';
+      if (alunoId) $('pagAluno').value = alunoId;
+      $('pagMes').value = mes;
+      $('pagValor').value = String(a ? valorEsperadoAluno(a) : db.config.valorPadrao).replace('.', ',');
+      $('pagData').value = hojeLocal();
+      $('pagForma').value = 'pix';
+      $('pagRef').value = '';
+      $('pagFormTitulo').textContent = 'Registrar pagamento';
+      $('btnSalvarPagamento').textContent = 'Registrar pagamento';
+      $('btnLimparPagForm').style.display = 'none';
+    }
+    updatePagExistingNotice();
+    $('pagValor').focus();
+  }
+
+  function resetPaymentForm() {
+    $('pagEditId').value = '';
+    $('pagRef').value = '';
+    $('pagMes').value = state.mesSelecionado;
+    $('pagData').value = hojeLocal();
+    $('pagFormTitulo').textContent = 'Registrar pagamento';
+    $('btnSalvarPagamento').textContent = 'Registrar pagamento';
+    $('btnLimparPagForm').style.display = 'none';
+    const a = idx.alunosById.get($('pagAluno').value);
+    $('pagValor').value = String(a ? valorEsperadoAluno(a) : db.config.valorPadrao).replace('.', ',');
+    updatePagExistingNotice();
+  }
+
+  function handleSavePagamento(e) {
+    e.preventDefault();
+    const editId = $('pagEditId').value;
+    const alunoId = $('pagAluno').value;
+    const mes = $('pagMes').value;
+    const valor = parseValor($('pagValor').value);
+    const data = $('pagData').value || hojeLocal();
+    const forma = $('pagForma').value || 'pix';
+    const referencia = $('pagRef').value.trim();
+
+    if (!alunoId || !idx.alunosById.has(alunoId)) {
+      showToast('Selecione um aluno válido.', 'warn');
+      return;
+    }
+    if (!mes) {
+      showToast('Informe o mês de referência.', 'warn');
+      return;
+    }
+    if (!Number.isFinite(valor) || valor < 0) {
+      showToast('Informe um valor válido.', 'warn');
+      $('pagValor').focus();
+      return;
+    }
+
+    const aluno = idx.alunosById.get(alunoId);
+    const now = new Date().toISOString();
+
+    let savedPag = null;
+    if (editId) {
+      const p = db.pagamentos.find(x => x.id === editId);
+      if (!p) return;
+      const antes = { alunoId: p.alunoId, mes: p.mes, valor: p.valor, data: p.data, forma: p.forma, referencia: p.referencia };
+      Object.assign(p, { alunoId, mes, valor, data, forma, referencia, atualizadoEm: now });
+      savedPag = p;
+      logAudit('PAGAMENTO_ATUALIZADO', 'pagamento', p.id, `Pagamento de "${aluno.nome}" (${mesLabel(mes)}) editado para ${money(valor)}.`, { antes, depois: { alunoId, mes, valor, data, forma, referencia } });
+      showToast(`Pagamento de "${aluno.nome}" atualizado!`, 'ok');
+    } else {
+      const existing = idx.pagByAlunoMes.get(`${alunoId}|${mes}`);
+      if (existing) {
+        const antes = { valor: existing.valor, data: existing.data, forma: existing.forma, referencia: existing.referencia };
+        Object.assign(existing, { valor, data, forma, referencia, atualizadoEm: now });
+        savedPag = existing;
+        logAudit('PAGAMENTO_ATUALIZADO', 'pagamento', existing.id, `Pagamento de "${aluno.nome}" (${mesLabel(mes)}) atualizado para ${money(valor)}.`, { antes, depois: { valor, data, forma, referencia } });
+        showToast(`Pagamento de "${aluno.nome}" atualizado!`, 'ok');
+      } else {
+        const novo = normalizePagamento({ id: uid(), alunoId, mes, valor, data, forma, referencia, criadoEm: now, atualizadoEm: now });
+        db.pagamentos.push(novo);
+        savedPag = novo;
+        logAudit('PAGAMENTO_CRIADO', 'pagamento', novo.id, `Pagamento de ${money(valor)} (${FORMAS_META[forma]}) registrado para "${aluno.nome}" (${mesLabel(mes)}).`, { depois: novo });
+        showToast(`Pagamento de "${aluno.nome}" registrado!`, 'ok');
+      }
+    }
+
+    resetPaymentForm();
+    commit();
+    if (savedPag) cloudUpsertPagamento(savedPag);
+  }
+
+  async function deletePagamento(id) {
+    const p = db.pagamentos.find(x => x.id === id);
+    if (!p) return;
+    const a = idx.alunosById.get(p.alunoId);
+    const nome = a ? a.nome : 'Aluno removido';
+    const ok = await confirmDialog(
+      'Excluir pagamento',
+      `Excluir o pagamento de ${money(p.valor)} de "${nome}" (${mesLabel(p.mes)})?`
+    );
+    if (!ok) return;
+
+    const snapshot = { ...p };
+    db.pagamentos = db.pagamentos.filter(x => x.id !== id);
+    logAudit('PAGAMENTO_EXCLUIDO', 'pagamento', id, `Pagamento de ${money(p.valor)} de "${nome}" (${mesLabel(p.mes)}) excluído.`, { antes: snapshot });
+    commit();
+    cloudDeletePagamento(id, snapshot);
+
+    showToast(`Pagamento de "${nome}" excluído.`, 'warn', 7000, () => {
+      db.pagamentos.push(snapshot);
+      logAudit('RESTAURACAO', 'pagamento', snapshot.id, `Exclusão do pagamento de "${nome}" (${mesLabel(snapshot.mes)}) desfeita.`);
+      commit();
+      cloudUpsertPagamento(snapshot);
+      showToast('Pagamento restaurado!', 'ok');
+    });
+  }
+
+  // --- Extrato / Ficha do Aluno ---
+  function openExtrato(alunoId) {
+    state.extratoAlunoId = alunoId;
+    state.extratoAno = Number(state.mesSelecionado.slice(0, 4)) || new Date().getFullYear();
+    renderExtratoBody();
+    openModal('modalExtrato');
+  }
+
+  function renderExtratoBody() {
+    const a = idx.alunosById.get(state.extratoAlunoId);
+    if (!a) return;
+    const sm = STATUS_META[a.status] || STATUS_META.ativo;
+    const pags = idx.pagByAluno.get(a.id) || [];
+    const totalPago = pags.reduce((s, p) => s + Number(p.valor || 0), 0);
+    const mesAtual = mesAtualLocal();
+    const ano = state.extratoAno;
+
+    $('modalExtratoTitulo').textContent = `Extrato — ${a.nome}`;
+    $('btnExtratoPagar').onclick = () => openPaymentFormFor(a.id, state.mesSelecionado);
+
+    const tiles = [];
+    for (let m = 1; m <= 12; m++) {
+      const mk = `${ano}-${String(m).padStart(2, '0')}`;
+      const p = idx.pagByAlunoMes.get(`${a.id}|${mk}`);
+      const mShort = new Date(ano, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+      let cls = 'futuro';
+      let lbl = '—';
+      if (p) { cls = 'pago'; lbl = money(p.valor); }
+      else if (a.status === 'ativo' && mk <= mesAtual) { cls = 'pendente'; lbl = 'Pendente'; }
+      if (mk === state.mesSelecionado) cls += ' selected';
+      tiles.push(`<div class="month-tile ${cls}" data-extrato-mes="${mk}" data-extrato-pag="${p ? esc(p.id) : ''}" title="Clique para registrar ou editar ${esc(mesLabel(mk))}">
+        <div class="m-name">${esc(mShort)}</div>
+        <div class="m-val num">${esc(lbl)}</div>
+      </div>`);
+    }
+
+    const histRows = pags.slice(0, 20).map(p => `<tr>
+      <td>${esc(mesLabel(p.mes))}</td>
+      <td>${esc(FORMAS_META[p.forma] || p.forma)}</td>
+      <td class="num text-right"><strong>${money(p.valor)}</strong></td>
+      <td>${esc(formatDataBR(p.data))}</td>
+      <td>${esc(p.referencia || '—')}</td>
+    </tr>`).join('');
+
+    const auditAluno = db.auditoria.filter(ev => ev.entidadeId === a.id || (ev.resumo || '').includes(a.nome)).slice(0, 8);
+
+    const idadeExt = calcIdade(a.dataNascimento);
+    const faixaExt = getFaixaEtaria(a.dataNascimento);
+    $('modalExtratoBody').innerHTML = `
+      <div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="stat-box"><span>Status</span><b><span class="badge ${sm.cls}">${esc(sm.label)}</span></b></div>
+        <div class="stat-box"><span>Graduação</span><b style="font-size:15px">${esc(a.graduacao || '—')}</b></div>
+        <div class="stat-box"><span>Idade / Faixa</span><b style="font-size:15px">${idadeExt !== null ? `${idadeExt}a (${esc(faixaExt || '')})` : '—'}</b></div>
+        <div class="stat-box"><span>Total pago (${pags.length}x)</span><b>${money(totalPago)}</b></div>
+      </div>
+      <div class="small" style="margin-bottom:10px">
+        ${a.telefone ? `📞 ${esc(a.telefone)} · ` : ''}Valor mensal: ${money(valorEsperadoAluno(a))} · Cadastrado em ${esc(formatDateTimeBR(a.criadoEm))}${a.obs ? ` · Obs.: ${esc(a.obs)}` : ''}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <strong style="font-size:13.5px">Mapa anual (${ano})</strong>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="secondary sm" id="btnExtratoAnoPrev">◀ ${ano - 1}</button>
+          <button type="button" class="secondary sm" id="btnExtratoAnoNext">${ano + 1} ▶</button>
+        </div>
+      </div>
+      <div class="year-grid">${tiles.join('')}</div>
+      <div class="small" style="margin-top:6px">Dica: clique em qualquer mês acima para registrar ou editar o pagamento.</div>
+
+      <div class="divider"></div>
+      <strong style="font-size:13.5px;display:block;margin-bottom:8px">Histórico de pagamentos</strong>
+      ${pags.length ? `<div class="table-responsive"><table>
+        <thead><tr><th>Competência</th><th>Forma</th><th class="text-right">Valor</th><th>Pago em</th><th>Referência</th></tr></thead>
+        <tbody>${histRows}</tbody>
+      </table></div>` : '<div class="empty" style="padding:14px">Nenhum pagamento registrado para este aluno.</div>'}
+
+      <div class="divider"></div>
+      <strong style="font-size:13.5px;display:block;margin-bottom:8px">Trilha de auditoria do aluno</strong>
+      ${auditAluno.length ? `<div class="activity-list">${auditAluno.map(ev => {
+        const m = ACAO_META[ev.acao] || { icon: '•' };
+        return `<div class="activity-item"><div class="activity-icon">${m.icon}</div><div class="activity-body"><div>${esc(ev.resumo)}</div><div class="activity-time">${esc(formatDateTimeBR(ev.timestamp))}</div></div></div>`;
+      }).join('')}</div>` : '<div class="small">Sem eventos recentes.</div>'}
+    `;
+
+    $('btnExtratoAnoPrev').onclick = () => { state.extratoAno--; renderExtratoBody(); };
+    $('btnExtratoAnoNext').onclick = () => { state.extratoAno++; renderExtratoBody(); };
+    $('modalExtratoBody').querySelectorAll('.month-tile').forEach(tile => {
+      tile.onclick = () => {
+        const mk = tile.dataset.extratoMes;
+        const pid = tile.dataset.extratoPag || null;
+        openPaymentFormFor(a.id, mk, pid);
+      };
+    });
+  }
+
+  // --- Reminder for individual student ---
+  async function copiarLembrete(alunoId) {
+    const a = idx.alunosById.get(alunoId);
+    if (!a) return;
+    const mes = state.mesSelecionado;
+    const val = valorEsperadoAluno(a);
+    const lines = [
+      `Olá, ${a.nome}! Tudo bem?`,
+      `Lembrete da contribuição de *${mesLabel(mes)}* no valor de *${money(val)}* (acerto entre os dias ${db.config.diaInicioAcerto} e ${db.config.diaFimAcerto}).`
+    ];
+    if (db.config.chavePix) lines.push(`🔑 Pix: ${db.config.chavePix}`);
+    lines.push('Se já pagou, por favor desconsidere ou me envie o comprovante. Obrigado! 🙏');
+    const txt = lines.join('\n');
+    const ok = await copyText(txt);
+    showToast(ok ? `Lembrete de ${a.nome} copiado!` : 'Não foi possível copiar o lembrete.', ok ? 'ok' : 'error');
+  }
+
+  // --- Config ---
+  function handleSaveConfig(e) {
+    e.preventDefault();
+    const valor = parseValor($('cfgValor').value);
+    if (!Number.isFinite(valor) || valor < 0) {
+      showToast('Valor mensal padrão inválido.', 'warn');
+      return;
+    }
+    const diaIni = Math.min(31, Math.max(1, parseInt($('cfgDiaIni').value, 10) || 10));
+    const diaFim = Math.min(31, Math.max(1, parseInt($('cfgDiaFim').value, 10) || 15));
+    const antes = { ...db.config };
+    db.config.titulo = $('cfgTitulo').value.trim() || 'Controle de Contribuição';
+    db.config.valorPadrao = valor;
+    db.config.responsavel = $('cfgResponsavel').value.trim();
+    db.config.diaInicioAcerto = diaIni;
+    db.config.diaFimAcerto = diaFim;
+    db.config.chavePix = $('cfgPix').value.trim();
+    db.config.graduacoes = parseGraduacoesText($('cfgGraduacoes').value);
+    db.config.faixasEtarias = parseFaixasText($('cfgFaixas').value);
+    $('waValor').value = String(valor).replace('.', ',');
+    logAudit('CONFIG_ATUALIZADA', 'config', 'config', `Configurações atualizadas (valor padrão: ${money(valor)}, acerto: ${diaIni}–${diaFim}, ${db.config.graduacoes.length} graduações).`, { antes, depois: db.config });
+    commit();
+    cloudUpsertConfig();
+    showToast('Configurações salvas!', 'ok');
+  }
+
+  // --- Exports & Imports ---
+  function exportBackup() {
+    db.config.ultimoBackupEm = new Date().toISOString();
+    logAudit('BACKUP_EXPORTADO', 'sistema', 'backup', `Backup JSON exportado (${db.alunos.length} alunos, ${db.pagamentos.length} pagamentos).`);
+    commit(['auditoria', 'ajustes']);
+    const fname = `backup-contribuicao-${hojeLocal()}.json`;
+    downloadFile(fname, JSON.stringify(db, null, 2), 'application/json;charset=utf-8;');
+    showToast(`Backup exportado: ${fname}`, 'ok');
+  }
+
+  function handleImportFile(e) {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.alunos) || !Array.isArray(parsed.pagamentos)) {
+          throw new Error('Estrutura inválida');
+        }
+        const norm = normalizeDb(parsed);
+        state.pendingImportData = norm;
+        state.pendingImportFilename = f.name;
+        const origem = parsed.schemaVersion === 2 ? 'v2' : 'v1 (legado)';
+        $('importResumo').innerHTML = `<div class="notice">
+          Arquivo: <strong>${esc(f.name)}</strong> (formato ${origem})<br>
+          Conteúdo: <strong>${norm.alunos.length}</strong> aluno(s), <strong>${norm.pagamentos.length}</strong> pagamento(s), <strong>${norm.auditoria.length}</strong> evento(s) de auditoria.
+        </div>`;
+        openModal('modalImport');
+      } catch {
+        showToast('Arquivo JSON inválido ou incompatível.', 'error');
+      }
+    };
+    reader.readAsText(f);
+  }
+
+  function confirmImport() {
+    const data = state.pendingImportData;
+    if (!data) return;
+    const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+
+    if (mode === 'replace') {
+      db = data;
+      logAudit('BACKUP_IMPORTADO', 'sistema', 'backup', `Backup "${state.pendingImportFilename}" restaurado (substituição total: ${db.alunos.length} alunos, ${db.pagamentos.length} pagamentos).`);
+    } else {
+      const aMap = new Map(db.alunos.map(a => [a.id, a]));
+      let novosA = 0, atualA = 0;
+      for (const a of data.alunos) {
+        if (aMap.has(a.id)) atualA++; else novosA++;
+        aMap.set(a.id, a);
+      }
+      db.alunos = [...aMap.values()];
+
+      const pMap = new Map(db.pagamentos.map(p => [p.id, p]));
+      let novosP = 0, atualP = 0;
+      for (const p of data.pagamentos) {
+        if (pMap.has(p.id)) atualP++; else novosP++;
+        pMap.set(p.id, p);
+      }
+      db.pagamentos = [...pMap.values()];
+
+      const audIds = new Set(db.auditoria.map(x => x.id));
+      for (const ev of data.auditoria) {
+        if (!audIds.has(ev.id)) db.auditoria.push(ev);
+      }
+      db.auditoria.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+      if (db.auditoria.length > MAX_AUDITORIA) db.auditoria.length = MAX_AUDITORIA;
+
+      logAudit('BACKUP_IMPORTADO', 'sistema', 'backup', `Backup "${state.pendingImportFilename}" mesclado (+${novosA} alunos, ${atualA} atualizados; +${novosP} pagamentos, ${atualP} atualizados).`);
+    }
+
+    state.pendingImportData = null;
+    closeModal('modalImport');
+    commit();
+    showToast('Backup importado com sucesso!', 'ok');
+  }
+
+  function exportAlunosCsv() {
+    const mes = state.mesSelecionado;
+    const rows = [...db.alunos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(a => {
+      const p = idx.pagByAlunoMes.get(`${a.id}|${mes}`);
+      const ult = idx.ultimoPagoByAluno.get(a.id);
+      const idade = calcIdade(a.dataNascimento);
+      const faixa = getFaixaEtaria(a.dataNascimento) || '';
+      return [
+        a.nome, a.graduacao, a.dataNascimento ? formatDataBR(a.dataNascimento) : '',
+        idade !== null ? idade : '', faixa,
+        a.telefone, STATUS_META[a.status]?.label || a.status,
+        valorEsperadoAluno(a).toFixed(2).replace('.', ','),
+        p ? 'Pago' : (a.status === 'ativo' ? 'Pendente' : 'N/A'),
+        ult ? ult.mes : '',
+        a.obs, formatDateTimeBR(a.criadoEm)
+      ];
+    });
+    exportCsv(`alunos-${mes}.csv`, ['Nome', 'Graduação', 'Nascimento', 'Idade', 'Faixa Etária', 'Telefone', 'Status', 'Valor Mensal', `Status ${mes}`, 'Último Mês Pago', 'Observação', 'Cadastrado em'], rows);
+    showToast('CSV de alunos exportado!', 'ok');
+  }
+
+  function exportPagamentosCsv() {
+    const rows = [...db.pagamentos].sort((a, b) => b.mes.localeCompare(a.mes) || b.data.localeCompare(a.data)).map(p => {
+      const a = idx.alunosById.get(p.alunoId);
+      return [
+        a ? a.nome : '[Removido]', p.mes, Number(p.valor).toFixed(2).replace('.', ','),
+        FORMAS_META[p.forma] || p.forma, formatDataBR(p.data), p.referencia,
+        formatDateTimeBR(p.criadoEm), formatDateTimeBR(p.atualizadoEm)
+      ];
+    });
+    exportCsv(`pagamentos-${hojeLocal()}.csv`, ['Aluno', 'Competência', 'Valor', 'Forma', 'Data Pagamento', 'Referência', 'Criado em', 'Atualizado em'], rows);
+    showToast('CSV de pagamentos exportado!', 'ok');
+  }
+
+  function exportAuditoriaCsv() {
+    const rows = db.auditoria.map(ev => [
+      formatDateTimeBR(ev.timestamp), ACAO_META[ev.acao]?.label || ev.acao,
+      ev.entidade, ev.resumo, ev.detalhes ? JSON.stringify(ev.detalhes) : ''
+    ]);
+    exportCsv(`auditoria-${hojeLocal()}.csv`, ['Data/Hora', 'Ação', 'Entidade', 'Resumo', 'Detalhes'], rows);
+    showToast('CSV de auditoria exportado!', 'ok');
+  }
+
+  async function carregarDadosExemplo() {
+    const ok = db.alunos.length
+      ? await confirmDialog('Carregar exemplo', 'Adicionar alguns alunos e pagamentos fictícios aos dados atuais para demonstração?', 'Carregar', 'primary')
+      : true;
+    if (!ok) return;
+
+    const m0 = state.mesSelecionado;
+    const m1 = shiftMes(m0, -1);
+    const m2 = shiftMes(m0, -2);
+    const now = new Date().toISOString();
+
+    const nomes = [
+      { nome: 'Ana Clara Souza', graduacao: 'Avançado', dataNascimento: '1994-03-14', telefone: '(11) 98888-1111', status: 'ativo', obs: 'Turma noite' },
+      { nome: 'Bruno Henrique Lima', graduacao: 'Intermediário', dataNascimento: '2001-08-22', telefone: '(11) 97777-2222', status: 'ativo', obs: '' },
+      { nome: 'Camila Ferreira', graduacao: 'Iniciante', dataNascimento: '2012-05-09', telefone: '(11) 96666-3333', status: 'ativo', obs: '' },
+      { nome: 'Diego Oliveira', graduacao: 'Avançado', dataNascimento: '1981-11-30', telefone: '(11) 95555-4444', status: 'ativo', obs: 'Paga dia 12' },
+      { nome: 'Eduarda Santos', graduacao: 'Iniciante', dataNascimento: '2017-01-20', telefone: '(11) 94444-5555', status: 'ativo', obs: '' },
+      { nome: 'Felipe Martins', graduacao: 'Intermediário', dataNascimento: '1998-06-11', telefone: '', status: 'sem_participacao', obs: 'Afastado este mês' }
+    ];
+
+    const created = nomes.map(n => normalizeAluno({ ...n, id: uid(), criadoEm: `${m2}-01T12:00:00.000Z`, atualizadoEm: now }));
+    db.alunos.push(...created);
+
+    const formas = ['pix', 'pix', 'dinheiro', 'transferencia', 'pix'];
+    created.slice(0, 5).forEach((a, i) => {
+      db.pagamentos.push(normalizePagamento({ alunoId: a.id, mes: m2, valor: db.config.valorPadrao, data: `${m2}-1${Math.min(5, i + 1)}`, forma: formas[i], referencia: 'Exemplo histórico' }));
+      if (i < 4) {
+        db.pagamentos.push(normalizePagamento({ alunoId: a.id, mes: m1, valor: db.config.valorPadrao, data: `${m1}-1${Math.min(5, i)}`, forma: formas[i], referencia: 'Exemplo histórico' }));
+      }
+      if (i < 3) {
+        db.pagamentos.push(normalizePagamento({ alunoId: a.id, mes: m0, valor: db.config.valorPadrao, data: hojeLocal(), forma: formas[i], referencia: 'Exemplo atual' }));
+      }
+    });
+
+    logAudit('CADASTRO', 'sistema', 'demo', `Dados de exemplo carregados (${created.length} alunos).`);
+    commit();
+    showToast('Dados de exemplo carregados!', 'ok');
+  }
+
+  async function limparTodosDados() {
+    const ok = await confirmDialog(
+      'Limpar todos os dados',
+      'Isso apagará TODOS os alunos, pagamentos e auditoria salvos neste navegador. Recomendamos exportar um backup JSON antes!'
+    );
+    if (!ok) return;
+    db = createEmptyDb();
+    logAudit('DADOS_LIMPOS', 'sistema', 'reset', 'Base de dados limpa pelo usuário.');
+    commit();
+    showToast('Todos os dados foram removidos.', 'warn');
+  }
+
+  // --- Cloud Sync (Firebase Firestore + Auth — Plano Spark gratuito) ---
+  const FB_SDK_VER = '10.14.1';
+  let fbApp = null;
+  let fbAuth = null;
+  let fbDb = null;
+  let fbUser = null;
+  let fbUnsubs = [];
+  let fbPulling = false;
+
+  function loadCloudCfg() {
+    try { return JSON.parse(localStorage.getItem(KEY_CLOUD) || 'null') || { projectId: '', apiKey: '', authDomain: '' }; }
+    catch { return { projectId: '', apiKey: '', authDomain: '' }; }
+  }
+  function saveCloudCfg(cfg) {
+    try { localStorage.setItem(KEY_CLOUD, JSON.stringify(cfg)); } catch { /* ignore */ }
+  }
+
+  function updateCloudBadges(status, text) {
+    const pill = $('btnCloudStatus');
+    const txt = $('cloudStatusText');
+    const panelBadge = $('cloudPanelBadge');
+    const dot = pill?.querySelector('.dot');
+    if (status === 'online') {
+      if (txt) txt.textContent = text || 'Firebase';
+      if (dot) dot.style.background = '#34d399';
+      if (panelBadge) { panelBadge.className = 'badge ok'; panelBadge.textContent = 'Conectado (tempo real)'; }
+    } else if (status === 'syncing') {
+      if (txt) txt.textContent = 'Sincronizando...';
+      if (dot) dot.style.background = '#60a5fa';
+      if (panelBadge) { panelBadge.className = 'badge info'; panelBadge.textContent = 'Sincronizando...'; }
+    } else {
+      if (txt) txt.textContent = text || 'Local';
+      if (dot) dot.style.background = '#94a3b8';
+      if (panelBadge) { panelBadge.className = 'badge off'; panelBadge.textContent = 'Modo local'; }
+    }
+  }
+
+  function renderCloudPanel() {
+    const cfg = loadCloudCfg();
+    if ($('fbProjectId') && !$('fbProjectId').value) $('fbProjectId').value = cfg.projectId || '';
+    if ($('fbApiKey') && !$('fbApiKey').value) $('fbApiKey').value = cfg.apiKey || '';
+    if ($('fbAuthDomain') && !$('fbAuthDomain').value) $('fbAuthDomain').value = cfg.authDomain || '';
+    const connected = Boolean(fbDb && fbUser);
+    $('fbLoginFields').style.display = connected ? 'none' : 'grid';
+    $('fbConnectedBox').style.display = connected ? 'block' : 'none';
+    if (connected) {
+      $('fbUserInfo').innerHTML = `Conectado ao Firebase como <strong>${esc(fbUser.email)}</strong>. Sincronização em tempo real e cache offline ativos.`;
+      updateCloudBadges('online');
+    } else {
+      updateCloudBadges('local');
+    }
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1') return resolve();
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Falha ao carregar ${src}`)), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+      s.onerror = () => reject(new Error('Não foi possível carregar o SDK do Firebase (verifique sua internet).'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function loadFirebaseSdk() {
+    if (window.firebase && window.firebase.firestore && window.firebase.auth) return;
+    const base = `https://www.gstatic.com/firebasejs/${FB_SDK_VER}`;
+    await loadScriptOnce(`${base}/firebase-app-compat.js`);
+    await Promise.all([
+      loadScriptOnce(`${base}/firebase-auth-compat.js`),
+      loadScriptOnce(`${base}/firebase-firestore-compat.js`)
+    ]);
+  }
+
+  async function initFirebase(cfg) {
+    await loadFirebaseSdk();
+    const projectId = cfg.projectId.trim();
+    const apiKey = cfg.apiKey.trim();
+    const authDomain = (cfg.authDomain || '').trim() || `${projectId}.firebaseapp.com`;
+    const fullCfg = { apiKey, authDomain, projectId };
+
+    if (!fbApp) {
+      fbApp = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(fullCfg);
+      fbAuth = fbApp.auth();
+      fbDb = fbApp.firestore();
+      try {
+        await fbDb.enablePersistence({ synchronizeTabs: true });
+      } catch { /* fallback memory cache if multiple tabs/private mode */ }
+    }
+    return { fbApp, fbAuth, fbDb, fullCfg };
+  }
+
+  function stopRealtime() {
+    fbUnsubs.forEach(fn => { try { fn(); } catch { /* ignore */ } });
+    fbUnsubs = [];
+  }
+
+  function pagDocId(p) {
+    // ID determinístico impede pagamento duplicado mesmo em uso simultâneo!
+    return `${p.alunoId}_${p.mes}`;
+  }
+
+  function applyConfigDoc(c) {
+    if (!c) return;
+    db.config = {
+      ...db.config,
+      titulo: c.titulo || db.config.titulo,
+      valorPadrao: Number(c.valorPadrao ?? db.config.valorPadrao),
+      diaInicioAcerto: Number(c.diaInicioAcerto ?? db.config.diaInicioAcerto),
+      diaFimAcerto: Number(c.diaFimAcerto ?? db.config.diaFimAcerto),
+      chavePix: c.chavePix || '',
+      responsavel: c.responsavel || '',
+      graduacoes: Array.isArray(c.graduacoes) && c.graduacoes.length ? c.graduacoes : db.config.graduacoes,
+      faixasEtarias: Array.isArray(c.faixasEtarias) && c.faixasEtarias.length ? c.faixasEtarias : db.config.faixasEtarias
+    };
+  }
+
+  function startRealtime() {
+    if (!fbDb || !fbUser) return;
+    stopRealtime();
+
+    const onErr = err => {
+      console.error('Firestore listener error:', err);
+      updateCloudBadges('online', 'Firebase (erro)');
+      showToast(`Erro no Firebase: ${err.message || err.code}`, 'error', 6500);
+    };
+
+    const scheduleRender = debounce(() => {
+      commit();
+      updateCloudBadges('online');
+    }, 100);
+
+    fbUnsubs.push(
+      fbDb.collection('config').doc('padrao').onSnapshot(snap => {
+        if (snap.exists) { applyConfigDoc(snap.data()); scheduleRender(); }
+      }, onErr)
+    );
+
+    fbUnsubs.push(
+      fbDb.collection('alunos').onSnapshot(snap => {
+        db.alunos = snap.docs.map(d => normalizeAluno({ ...d.data(), id: d.id }));
+        scheduleRender();
+      }, onErr)
+    );
+
+    fbUnsubs.push(
+      fbDb.collection('pagamentos').onSnapshot(snap => {
+        db.pagamentos = snap.docs.map(d => normalizePagamento({ ...d.data(), id: d.data().id || d.id }));
+        scheduleRender();
+      }, onErr)
+    );
+
+    fbUnsubs.push(
+      fbDb.collection('auditoria').orderBy('timestamp', 'desc').limit(MAX_AUDITORIA).onSnapshot(snap => {
+        db.auditoria = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        scheduleRender();
+      }, onErr)
+    );
+  }
+
+  async function cloudPullAll(silent = false) {
+    if (!fbDb || !fbUser || fbPulling) return;
+    fbPulling = true;
+    updateCloudBadges('syncing');
+    try {
+      const [cfgSnap, aluSnap, pagSnap, audSnap] = await Promise.all([
+        fbDb.collection('config').doc('padrao').get(),
+        fbDb.collection('alunos').get(),
+        fbDb.collection('pagamentos').get(),
+        fbDb.collection('auditoria').orderBy('timestamp', 'desc').limit(MAX_AUDITORIA).get()
+      ]);
+      if (cfgSnap.exists) applyConfigDoc(cfgSnap.data());
+      db.alunos = aluSnap.docs.map(d => normalizeAluno({ ...d.data(), id: d.id }));
+      db.pagamentos = pagSnap.docs.map(d => normalizePagamento({ ...d.data(), id: d.data().id || d.id }));
+      db.auditoria = audSnap.docs.map(d => ({ ...d.data(), id: d.id }));
+      commit();
+      updateCloudBadges('online');
+      if (!silent) showToast('Dados sincronizados do Firebase!', 'ok');
+    } catch (err) {
+      updateCloudBadges('online', 'Firebase (erro)');
+      if (!silent) showToast(`Erro ao sincronizar: ${err.message || err}`, 'error', 6500);
+    } finally {
+      fbPulling = false;
+    }
+  }
+
+  function cloudPushAudit(ev) {
+    if (!fbDb || !fbUser || !ev) return;
+    fbDb.collection('auditoria').doc(ev.id).set({
+      id: ev.id, timestamp: ev.timestamp, acao: ev.acao, entidade: ev.entidade,
+      entidadeId: ev.entidadeId || '', resumo: ev.resumo, detalhes: ev.detalhes || null,
+      autorEmail: ev.autorEmail || fbUser.email || '', autorUid: ev.autorUid || fbUser.uid || ''
+    }).catch(err => console.warn('Audit push error:', err));
+  }
+
+  async function cloudUpsertConfig() {
+    if (!fbDb || !fbUser) return;
+    try {
+      await fbDb.collection('config').doc('padrao').set({
+        titulo: db.config.titulo,
+        valorPadrao: Number(db.config.valorPadrao),
+        diaInicioAcerto: Number(db.config.diaInicioAcerto),
+        diaFimAcerto: Number(db.config.diaFimAcerto),
+        chavePix: db.config.chavePix || '',
+        responsavel: db.config.responsavel || '',
+        graduacoes: getGraduacoesConfig(),
+        faixasEtarias: getFaixasConfig(),
+        atualizadoEm: new Date().toISOString()
+      }, { merge: true });
+    } catch (err) { showToast(`Erro ao salvar config no Firebase: ${err.message}`, 'error'); }
+  }
+
+  async function cloudUpsertAluno(a) {
+    if (!fbDb || !fbUser || !a) return;
+    try {
+      await fbDb.collection('alunos').doc(a.id).set({
+        id: a.id, nome: a.nome, telefone: a.telefone || '', graduacao: a.graduacao || '',
+        dataNascimento: a.dataNascimento || '', status: a.status,
+        valorMensal: a.valorMensal ?? null, obs: a.obs || '',
+        criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm
+      });
+    } catch (err) { showToast(`Erro ao enviar aluno para o Firebase: ${err.message}`, 'error'); }
+  }
+
+  async function cloudDeleteAluno(id) {
+    if (!fbDb || !fbUser) return;
+    try {
+      const batch = fbDb.batch();
+      batch.delete(fbDb.collection('alunos').doc(id));
+      const pagSnap = await fbDb.collection('pagamentos').where('alunoId', '==', id).get();
+      pagSnap.docs.forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    } catch (err) { showToast(`Erro ao excluir aluno no Firebase: ${err.message}`, 'error'); }
+  }
+
+  async function cloudUpsertPagamento(p) {
+    if (!fbDb || !fbUser || !p) return;
+    try {
+      await fbDb.collection('pagamentos').doc(pagDocId(p)).set({
+        id: p.id, alunoId: p.alunoId, mes: p.mes, valor: Number(p.valor),
+        data: p.data, forma: p.forma, referencia: p.referencia || '',
+        criadoEm: p.criadoEm, atualizadoEm: p.atualizadoEm
+      });
+    } catch (err) { showToast(`Erro ao enviar pagamento para o Firebase: ${err.message}`, 'error'); }
+  }
+
+  async function cloudDeletePagamento(id, pSnapshot = null) {
+    if (!fbDb || !fbUser) return;
+    try {
+      const p = pSnapshot || db.pagamentos.find(x => x.id === id);
+      if (p) {
+        await fbDb.collection('pagamentos').doc(pagDocId(p)).delete();
+      } else {
+        const snap = await fbDb.collection('pagamentos').where('id', '==', id).get();
+        if (!snap.empty) {
+          const batch = fbDb.batch();
+          snap.docs.forEach(d => batch.delete(d.ref));
+          await batch.commit();
+        }
+      }
+    } catch (err) { showToast(`Erro ao excluir pagamento no Firebase: ${err.message}`, 'error'); }
+  }
+
+  async function cloudPushAllLocal() {
+    if (!fbDb || !fbUser) return;
+    const ok = await confirmDialog('Enviar dados locais', `Enviar ${db.alunos.length} aluno(s), ${db.pagamentos.length} pagamento(s) e configurações atuais para o Firebase?`, 'Enviar', 'primary');
+    if (!ok) return;
+    updateCloudBadges('syncing');
+    try {
+      await cloudUpsertConfig();
+      const chunks = [];
+      let batch = fbDb.batch();
+      let ops = 0;
+      const pushOp = fn => {
+        fn(batch);
+        ops++;
+        if (ops >= 400) { chunks.push(batch.commit()); batch = fbDb.batch(); ops = 0; }
+      };
+
+      for (const a of db.alunos) {
+        pushOp(b => b.set(fbDb.collection('alunos').doc(a.id), {
+          id: a.id, nome: a.nome, telefone: a.telefone || '', graduacao: a.graduacao || '',
+          dataNascimento: a.dataNascimento || '', status: a.status,
+          valorMensal: a.valorMensal ?? null, obs: a.obs || '',
+          criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm
+        }));
+      }
+      for (const p of db.pagamentos) {
+        pushOp(b => b.set(fbDb.collection('pagamentos').doc(pagDocId(p)), {
+          id: p.id, alunoId: p.alunoId, mes: p.mes, valor: Number(p.valor),
+          data: p.data, forma: p.forma, referencia: p.referencia || '',
+          criadoEm: p.criadoEm, atualizadoEm: p.atualizadoEm
+        }));
+      }
+      if (ops > 0) chunks.push(batch.commit());
+      await Promise.all(chunks);
+      cloudPushAudit({
+        id: uid(), timestamp: new Date().toISOString(), acao: 'MIGRACAO', entidade: 'sistema',
+        entidadeId: 'local->firebase',
+        resumo: `Migração de dados locais para o Firebase (${db.alunos.length} alunos, ${db.pagamentos.length} pagamentos).`,
+        detalhes: null, autorEmail: fbUser.email || '', autorUid: fbUser.uid || ''
+      });
+      updateCloudBadges('online');
+      showToast('Dados locais enviados para o Firebase!', 'ok');
+    } catch (err) {
+      updateCloudBadges('online', 'Firebase (erro)');
+      showToast(`Falha ao enviar: ${err.message || err}`, 'error', 7000);
+    }
+  }
+
+  async function handleFbConnect() {
+    const projectId = $('fbProjectId').value.trim();
+    const apiKey = $('fbApiKey').value.trim();
+    const authDomain = $('fbAuthDomain').value.trim() || `${projectId}.firebaseapp.com`;
+    const email = $('fbEmail').value.trim();
+    const password = $('fbPassword').value;
+    if (!projectId || !apiKey || !email || !password) {
+      showToast('Preencha Project ID, Web API Key, e-mail e senha.', 'warn');
+      return;
+    }
+    updateCloudBadges('syncing');
+    try {
+      const { fullCfg } = await initFirebase({ projectId, apiKey, authDomain });
+      const cred = await fbAuth.signInWithEmailAndPassword(email, password);
+      fbUser = cred.user;
+      saveCloudCfg(fullCfg);
+      renderCloudPanel();
+      startRealtime();
+      await cloudPullAll(false);
+    } catch (err) {
+      updateCloudBadges('local');
+      showToast(`Erro ao conectar no Firebase: ${err.message || err}`, 'error', 7000);
+    }
+  }
+
+  async function handleFbLogout() {
+    stopRealtime();
+    if (fbAuth) await fbAuth.signOut().catch(() => {});
+    fbUser = null;
+    renderCloudPanel();
+    showToast('Desconectado. Você voltou ao modo local.', 'info');
+  }
+
+  async function tryResumeCloudSession() {
+    const cfg = loadCloudCfg();
+    if (!cfg.projectId || !cfg.apiKey) return;
+    try {
+      await initFirebase(cfg);
+      fbAuth.onAuthStateChanged(user => {
+        if (user) {
+          fbUser = user;
+          renderCloudPanel();
+          startRealtime();
+        } else {
+          stopRealtime();
+          fbUser = null;
+          renderCloudPanel();
+        }
+      });
+    } catch { /* stay in local mode silently */ }
+  }
+
+  // --- Event Binding ---
+  function bindEvents() {
+    // Tabs
+    document.querySelectorAll('.tab').forEach(b => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+    document.querySelectorAll('[data-go-tab]').forEach(b => {
+      b.onclick = () => switchTab(b.dataset.goTab);
+    });
+
+    // Global month nav
+    const setGlobalMes = mes => {
+      if (!mes || !/^\d{4}-\d{2}$/.test(mes)) return;
+      state.mesSelecionado = mes;
+      $('waMes').value = mes;
+      state.dirtyTabs.add('dashboard');
+      state.dirtyTabs.add('alunos');
+      state.dirtyTabs.add('whatsapp');
+      renderHeaderAndKpis();
+      renderActiveTab();
+    };
+    $('globalMes').onchange = e => setGlobalMes(e.target.value);
+    $('btnMesPrev').onclick = () => setGlobalMes(shiftMes(state.mesSelecionado, -1));
+    $('btnMesNext').onclick = () => setGlobalMes(shiftMes(state.mesSelecionado, 1));
+    $('btnMesHoje').onclick = () => setGlobalMes(mesAtualLocal());
+
+    // Header actions
+    $('btnHeaderAluno').onclick = () => openAlunoModal();
+    $('btnNovoAluno').onclick = () => openAlunoModal();
+    $('btnHeaderPagamento').onclick = () => openPaymentFormFor(null, state.mesSelecionado);
+    $('btnBackupStatus').onclick = () => switchTab('ajustes');
+    $('btnCloudStatus').onclick = () => switchTab('ajustes');
+
+    // KPI click shortcuts
+    const goAlunosFilter = f => {
+      state.alunoFiltro = f;
+      state.dirtyTabs.add('alunos');
+      switchTab('alunos');
+    };
+    $('cardAtivos').onclick = () => goAlunosFilter('ativo');
+    $('cardPagos').onclick = () => goAlunosFilter('pago_mes');
+    $('cardPendentes').onclick = () => goAlunosFilter('pendente_mes');
+    $('cardAReceber').onclick = () => goAlunosFilter('pendente_mes');
+    $('btnVerTodosPendentes').onclick = () => goAlunosFilter('pendente_mes');
+
+    // Forms
+    $('formAluno').onsubmit = handleSaveAluno;
+    $('formPagamento').onsubmit = handleSavePagamento;
+    $('btnLimparPagForm').onclick = resetPaymentForm;
+    $('pagAluno').onchange = () => {
+      const a = idx.alunosById.get($('pagAluno').value);
+      if (a && !$('pagEditId').value) $('pagValor').value = String(valorEsperadoAluno(a)).replace('.', ',');
+      updatePagExistingNotice();
+    };
+    $('pagMes').onchange = updatePagExistingNotice;
+    $('formConfig').onsubmit = handleSaveConfig;
+
+    // Alunos filters & search
+    $('alunoBusca').oninput = debounce(renderAlunos, 120);
+    $('alunoGradFiltro').onchange = renderAlunos;
+    $('alunoFaixaFiltro').onchange = renderAlunos;
+    $('alunoOrdem').onchange = renderAlunos;
+    $('alunoNascimento').onchange = updateAlunoIdadeHint;
+    $('alunoChips').onclick = e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      state.alunoFiltro = chip.dataset.filter;
+      renderAlunos();
+    };
+
+    // Pagamentos history filters
+    $('histBusca').oninput = debounce(renderHistoricoTable, 120);
+    $('histMes').onchange = renderHistoricoTable;
+    $('histForma').onchange = renderHistoricoTable;
+
+    // WhatsApp
+    ['waMes', 'waValor', 'waRodape'].forEach(id => $(id).oninput = debounce(gerarWhatsApp, 80));
+    ['waGradFiltro', 'waFaixaFiltro', 'waAgruparGrad', 'waApenasPendentes', 'waIncluirSemPart', 'waIncluirResumo', 'waIncluirPix', 'waIncluirData'].forEach(id => $(id).onchange = gerarWhatsApp);
+    $('btnAtualizarWa').onclick = gerarWhatsApp;
+    $('btnCopiarWa').onclick = async () => {
+      gerarWhatsApp();
+      const ok = await copyText($('saidaWhatsApp').textContent);
+      showToast(ok ? 'Quadro copiado! Agora é só colar no WhatsApp.' : 'Não foi possível copiar automaticamente. Selecione o texto manualmente.', ok ? 'ok' : 'error');
+    };
+    $('btnAbrirWaWeb').onclick = () => {
+      gerarWhatsApp();
+      const txt = encodeURIComponent($('saidaWhatsApp').textContent);
+      window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener,noreferrer');
+    };
+
+    // Auditoria
+    $('auditBusca').oninput = debounce(() => { state.auditLimit = 80; renderAuditoria(); }, 120);
+    $('auditEntidade').onchange = () => { state.auditLimit = 80; renderAuditoria(); };
+    $('auditAcao').onchange = () => { state.auditLimit = 80; renderAuditoria(); };
+    $('btnAuditMais').onclick = () => { state.auditLimit += 100; renderAuditoria(); };
+
+    // Exports & Backup
+    $('btnExportBackup').onclick = exportBackup;
+    $('btnImportBackup').onclick = () => $('importFile').click();
+    $('importFile').onchange = handleImportFile;
+    $('btnConfirmarImport').onclick = confirmImport;
+    $('btnExportAlunosCsv').onclick = exportAlunosCsv;
+    $('btnAdjCsvAlunos').onclick = exportAlunosCsv;
+    $('btnExportPagCsv').onclick = exportPagamentosCsv;
+    $('btnAdjCsvPag').onclick = exportPagamentosCsv;
+    $('btnExportAuditCsv').onclick = exportAuditoriaCsv;
+    $('btnAdjCsvAudit').onclick = exportAuditoriaCsv;
+    $('btnExportAuditJson').onclick = () => {
+      downloadFile(`auditoria-${hojeLocal()}.json`, JSON.stringify(db.auditoria, null, 2), 'application/json;charset=utf-8;');
+      showToast('JSON de auditoria exportado!', 'ok');
+    };
+    $('btnCarregarDemo').onclick = carregarDadosExemplo;
+    $('btnLimparTudo').onclick = limparTodosDados;
+    $('btnFbEntrar').onclick = handleFbConnect;
+    $('btnFbSync').onclick = () => cloudPullAll(false);
+    $('btnFbPushLocal').onclick = cloudPushAllLocal;
+    $('btnFbSair').onclick = handleFbLogout;
+
+    // Confirm modal
+    $('btnConfirmOk').onclick = () => resolveConfirm(true);
+    $('btnConfirmCancel').onclick = () => resolveConfirm(false);
+
+    // Close modals
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.closeModal;
+        if (id === 'modalConfirm') resolveConfirm(false);
+        else closeModal(id);
+      };
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) {
+          if (bd.id === 'modalConfirm') resolveConfirm(false);
+          else closeModal(bd.id);
+        }
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if ($('modalConfirm').classList.contains('open')) resolveConfirm(false);
+        else document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    // Global delegated actions inside main
+    document.querySelector('main').addEventListener('click', e => {
+      const chartBar = e.target.closest('[data-select-mes]');
+      if (chartBar) {
+        setGlobalMes(chartBar.dataset.selectMes);
+        return;
+      }
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === 'quick-pay') quickPay(id);
+      else if (action === 'pay-form') openPaymentFormFor(id, state.mesSelecionado);
+      else if (action === 'edit-aluno') openAlunoModal(id);
+      else if (action === 'del-aluno') deleteAluno(id);
+      else if (action === 'extrato') openExtrato(id);
+      else if (action === 'lembrete') copiarLembrete(id);
+      else if (action === 'edit-pag') openPaymentFormFor(null, state.mesSelecionado, id);
+      else if (action === 'del-pag') deletePagamento(id);
+    });
+
+    // Cross-tab synchronization
+    window.addEventListener('storage', e => {
+      if (e.key === KEY_V2 && e.newValue) {
+        try {
+          db = normalizeDb(JSON.parse(e.newValue));
+          rebuildIndexes();
+          markAllDirtyAndRender();
+          showToast('Dados atualizados por outra aba.', 'info');
+        } catch { /* ignore */ }
+      }
+    });
+  }
+
+  // --- PWA (Instalável no Celular e PC + Service Worker Offline) ---
+  let deferredInstallPrompt = null;
+
+  function isStandalonePwa() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function updatePwaUi() {
+    const badge = $('pwaStatusBadge');
+    const bHeader = $('btnInstallPwa');
+    const bAdj = $('btnInstallPwaAjustes');
+    const help = $('pwaHelpText');
+
+    if (isStandalonePwa()) {
+      if (badge) { badge.className = 'badge ok'; badge.textContent = 'Instalado'; }
+      if (bHeader) bHeader.style.display = 'none';
+      if (bAdj) bAdj.style.display = 'none';
+      if (help) help.innerHTML = 'O aplicativo já está instalado neste dispositivo e pronto para uso offline.';
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      if (badge) { badge.className = 'badge info'; badge.textContent = 'Pronto para instalar'; }
+      if (bHeader) bHeader.style.display = 'inline-flex';
+      if (bAdj) bAdj.style.display = 'inline-flex';
+    } else {
+      if (bHeader) bHeader.style.display = 'none';
+      if (bAdj) bAdj.style.display = 'none';
+    }
+  }
+
+  async function triggerPwaInstall() {
+    if (!deferredInstallPrompt) {
+      showToast('Use o menu do navegador → "Instalar app" ou "Adicionar à tela inicial".', 'info');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const res = await deferredInstallPrompt.userChoice.catch(() => null);
+    deferredInstallPrompt = null;
+    updatePwaUi();
+    if (res && res.outcome === 'accepted') {
+      showToast('Aplicativo instalado com sucesso! 🎉', 'ok');
+    }
+  }
+
+  function setupPwa() {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updatePwaUi();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updatePwaUi();
+      showToast('Aplicativo instalado neste dispositivo!', 'ok');
+    });
+    if ($('btnInstallPwa')) $('btnInstallPwa').onclick = triggerPwaInstall;
+    if ($('btnInstallPwaAjustes')) $('btnInstallPwaAjustes').onclick = triggerPwaInstall;
+    updatePwaUi();
+
+    // Service Worker funciona somente em http:// ou https:// (ignora file://)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                showToast('Nova versão disponível! Recarregue para atualizar.', 'info', 7000);
+              }
+            });
+          });
+        }).catch(err => console.warn('Service Worker não registrado:', err));
+      });
+    }
+  }
+
+  // --- Init ---
+  rebuildIndexes();
+  bindEvents();
+  setupPwa();
+  $('waMes').value = state.mesSelecionado;
+  $('waValor').value = String(db.config.valorPadrao).replace('.', ',');
+  $('pagMes').value = state.mesSelecionado;
+  $('pagData').value = hojeLocal();
+  syncGroupFilterOptions();
+  markAllDirtyAndRender();
+
+  // Atalho de aba via URL (?tab=whatsapp, etc. — usado pelos shortcuts do PWA)
+  const initialTab = new URLSearchParams(location.search).get('tab');
+  if (initialTab && ['dashboard', 'alunos', 'pagamentos', 'whatsapp', 'auditoria', 'ajustes'].includes(initialTab)) {
+    switchTab(initialTab);
+  }
+
+  tryResumeCloudSession();
+})();
+</script>
+</body>
+</html>
