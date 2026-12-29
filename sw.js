@@ -9,7 +9,8 @@ const APP_SHELL = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './icons/emblema-ama.png'
 ];
 
 self.addEventListener('install', event => {

@@ -76,8 +76,7 @@ header.topbar{
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-icon{
   width:40px;height:40px;border-radius:10px;
-  background:rgba(255,255,255,.12);
-  display:grid;place-items:center;font-size:20px;flex-shrink:0;
+  background:#fff;padding:1px;object-fit:contain;flex-shrink:0;
 }
 .brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
 .brand-sub{font-size:12px;color:#c7d4e2;margin-top:2px}
@@ -464,6 +463,21 @@ details.audit-details pre{
 .empty strong{display:block;color:var(--text);margin-bottom:4px}
 .small{font-size:12px;color:var(--muted)}
 .divider{height:1px;background:var(--border);margin:14px 0}
+.capoeira-intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.corda-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.corda-card{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px}
+.corda-card strong{display:block;font-size:13px;margin-bottom:3px}
+.corda-card p{margin:0;color:var(--muted);font-size:12px}
+.corda-swatch{width:26px;height:26px;flex-shrink:0;border:1px solid rgba(15,23,42,.16);border-radius:50%}
+.corda-crua{background:#d6c6a1}
+.corda-branca{background:#fff}
+.corda-amarela{background:#facc15}
+.corda-laranja{background:#f97316}
+.corda-azul{background:#2563eb}
+.corda-verde{background:#16a34a}
+.corda-roxa{background:#7e22ce}
+.corda-marrom{background:#795548}
+.corda-vermelha{background:#dc2626}
 
 /* Responsive */
 @media(max-width:1024px){
@@ -502,7 +516,7 @@ details.audit-details pre{
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">📋</div>
+      <img class="brand-icon" src="icons/emblema-ama.png" alt="Emblema da AMA Capoeira">
       <div>
         <h1 id="appTitulo">Controle de Contribuição</h1>
         <div class="brand-sub" id="appSubtitulo">Valor padrão: R$ 50,00 · Acerto: dia 10 a 15</div>
@@ -564,7 +578,9 @@ details.audit-details pre{
   <!-- Tabs -->
   <div class="tabs-wrap">
     <nav class="tabs" role="tablist" aria-label="Seções do sistema">
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="historia">História</button>
       <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="dashboard">Visão Geral</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="capoeira">Sobre a Capoeira</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="alunos">Alunos <span class="tab-badge" id="badgeAlunos">0</span></button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="pagamentos">Pagamentos <span class="tab-badge" id="badgePagamentos">0</span></button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="whatsapp">WhatsApp</button>
@@ -572,6 +588,79 @@ details.audit-details pre{
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ajustes">Ajustes</button>
     </nav>
   </div>
+
+  <!-- TAB: HISTÓRIA DA CAPOEIRA -->
+  <section id="historia" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>História da Capoeira</h2>
+        <p>Uma prática afro-brasileira construída por comunidades, mestres e gerações.</p>
+      </div>
+    </div>
+
+    <div class="capoeira-intro">
+      <article class="sub-card">
+        <h3>Raízes afro-brasileiras</h3>
+        <p>A capoeira formou-se no Brasil entre populações negras escravizadas e seus descendentes, em diálogo com diferentes matrizes africanas e realidades locais. Não há uma única narrativa ou data de origem que explique toda a capoeira.</p>
+      </article>
+      <article class="sub-card">
+        <h3>Repressão e resistência</h3>
+        <p>No fim do século XIX, a capoeira foi criminalizada no Código Penal de 1890. Mesmo diante da perseguição, comunidades e mestres mantiveram a prática e transmitiram seus saberes, unindo jogo, movimento, música e roda.</p>
+      </article>
+      <article class="sub-card">
+        <h3>Mestres e diferentes linhagens</h3>
+        <p>Ao longo do século XX, mestres organizaram formas de ensino e fortaleceram diferentes tradições. Mestre Bimba é associado à Capoeira Regional; Mestre Pastinha, à preservação e divulgação da Capoeira Angola. A capoeira segue diversa, com a identidade própria de cada grupo.</p>
+      </article>
+      <article class="sub-card">
+        <h3>A roda como patrimônio cultural</h3>
+        <p>Na roda, jogadores se encontram enquanto os demais participantes cantam, tocam instrumentos, batem palmas e compartilham conhecimentos. Em 2014, a UNESCO inscreveu a roda de capoeira na Lista Representativa do Patrimônio Cultural Imaterial da Humanidade.</p>
+        <p class="small">Fonte: <a href="https://ich.unesco.org/en/RL/capoeira-circle-00892" target="_blank" rel="noopener noreferrer">UNESCO — Capoeira Circle</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB: INTRODUÇÃO À CAPOEIRA -->
+  <section id="capoeira" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Capoeira: cultura, movimento e comunidade</h2>
+        <p>Uma expressão afro-brasileira que reúne jogo, luta, música, canto e tradição.</p>
+      </div>
+    </div>
+
+    <div class="capoeira-intro">
+      <div class="sub-card">
+        <h3>Uma expressão de resistência e identidade</h3>
+        <p>Como expressão afro-brasileira, a capoeira dá visibilidade à história, à ancestralidade e à criatividade das comunidades negras no Brasil. Sua prática fortalece identidade, pertencimento e transmissão de saberes entre gerações.</p>
+        <p>Na roda, a ginga e o diálogo dos corpos convivem com o toque dos instrumentos, o canto e a participação coletiva. Cada jogo é também escuta, respeito, criatividade e conexão com quem está na roda.</p>
+      </div>
+      <div class="sub-card">
+        <h3>O significado das cordas</h3>
+        <p>A sequência adotada aqui é a de 17 cordas da ABADÁ-Capoeira. As descrições são uma leitura simbólica geral, não títulos ou definições oficiais.</p>
+        <div class="notice warn">A sequência, os critérios de graduação e o significado das cores não são universais: cada grupo ou linhagem pode adotar seu próprio sistema.</div>
+      </div>
+    </div>
+
+    <div class="corda-grid" aria-label="Sequência ABADÁ-Capoeira e significados gerais das cordas">
+      <article class="corda-card"><span class="corda-swatch corda-crua" aria-hidden="true"></span><div><strong>1. Crua</strong><p>Corda sem tingimento; representa a entrada nesta sequência e a abertura para aprender.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#d6c6a1 0 50%,#facc15 50%)" aria-hidden="true"></span><div><strong>2. Crua e amarela</strong><p>Passagem entre o começo e a energia de seguir aprendendo.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-amarela" aria-hidden="true"></span><div><strong>3. Amarela</strong><p>Energia e atenção, com dedicação para continuar a prática.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#facc15 0 50%,#f97316 50%)" aria-hidden="true"></span><div><strong>4. Amarela e laranja</strong><p>Transição da energia inicial para uma etapa de crescimento.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-laranja" aria-hidden="true"></span><div><strong>5. Laranja</strong><p>Crescimento e desenvolvimento, com mais confiança no jogo.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#f97316 0 50%,#2563eb 50%)" aria-hidden="true"></span><div><strong>6. Laranja e azul</strong><p>Passagem do desenvolvimento para o equilíbrio e a consciência corporal.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-azul" aria-hidden="true"></span><div><strong>7. Azul</strong><p>Equilíbrio, consciência corporal e ampliação dos conhecimentos na roda.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#2563eb 0 50%,#16a34a 50%)" aria-hidden="true"></span><div><strong>8. Azul e verde</strong><p>Transição do equilíbrio para o crescimento e a participação no grupo.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-verde" aria-hidden="true"></span><div><strong>9. Verde</strong><p>Continuidade e amadurecimento, com espaço para contribuir com o grupo.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#16a34a 0 50%,#7e22ce 50%)" aria-hidden="true"></span><div><strong>10. Verde e roxa</strong><p>Passagem do crescimento para o aprofundamento e a disciplina.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-roxa" aria-hidden="true"></span><div><strong>11. Roxa</strong><p>Aprofundamento, disciplina e experiência construídas com a prática.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#7e22ce 0 50%,#795548 50%)" aria-hidden="true"></span><div><strong>12. Roxa e marrom</strong><p>Transição da experiência para a firmeza e a maturidade.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-marrom" aria-hidden="true"></span><div><strong>13. Marrom</strong><p>Firmeza e maturidade, acompanhadas de responsabilidade com os saberes.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#795548 0 50%,#dc2626 50%)" aria-hidden="true"></span><div><strong>14. Marrom e vermelha</strong><p>Passagem da maturidade para o compromisso e a partilha de conhecimento.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-vermelha" aria-hidden="true"></span><div><strong>15. Vermelha</strong><p>Conhecimento e compromisso com a continuidade da capoeira.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch" style="background:linear-gradient(135deg,#dc2626 0 50%,#fff 50%)" aria-hidden="true"></span><div><strong>16. Vermelha e branca</strong><p>União entre conhecimento, responsabilidade e transmissão da tradição.</p></div></article>
+      <article class="corda-card"><span class="corda-swatch corda-branca" aria-hidden="true"></span><div><strong>17. Branca</strong><p>Síntese da trajetória, com compromisso de preservar e compartilhar os saberes.</p></div></article>
+    </div>
+  </section>
 
   <!-- TAB: VISÃO GERAL -->
   <section id="dashboard" class="panel active" role="tabpanel">
@@ -623,7 +712,7 @@ details.audit-details pre{
     <div class="dash-grid-2">
       <div class="sub-card">
         <h3>
-          <span>Situação por grupo de graduação</span>
+          <span>Situação por corda</span>
           <span class="small" id="dashGradMes"></span>
         </h3>
         <div id="dashGraduacoes"></div>
@@ -671,13 +760,13 @@ details.audit-details pre{
     </div>
 
     <div class="toolbar">
-      <input type="search" id="alunoBusca" placeholder="Buscar por nome, graduação, telefone ou observação..." aria-label="Buscar aluno">
-      <select id="alunoGradFiltro" aria-label="Filtrar por graduação"><option value="">Todas as graduações</option></select>
+      <input type="search" id="alunoBusca" placeholder="Buscar por nome, corda, telefone ou observação..." aria-label="Buscar aluno">
+      <select id="alunoGradFiltro" aria-label="Filtrar por cor da corda"><option value="">Todas as cordas</option></select>
       <select id="alunoFaixaFiltro" aria-label="Filtrar por faixa etária"><option value="">Todas as faixas</option></select>
       <select id="alunoOrdem" aria-label="Ordenar alunos">
         <option value="nome_asc">Ordenar: Nome (A–Z)</option>
         <option value="nome_desc">Ordenar: Nome (Z–A)</option>
-        <option value="graduacao">Ordenar: Graduação</option>
+        <option value="graduacao">Ordenar: Corda</option>
         <option value="idade_asc">Ordenar: Idade (menor→maior)</option>
         <option value="idade_desc">Ordenar: Idade (maior→menor)</option>
         <option value="status_mes">Ordenar: Pendentes primeiro</option>
@@ -794,8 +883,8 @@ details.audit-details pre{
             <input id="waValor" type="text" inputmode="decimal">
           </div>
           <div class="field">
-            <label for="waGradFiltro">Graduação</label>
-            <select id="waGradFiltro"><option value="">Todas as graduações</option></select>
+            <label for="waGradFiltro">Corda</label>
+            <select id="waGradFiltro"><option value="">Todas as cordas</option></select>
           </div>
           <div class="field">
             <label for="waFaixaFiltro">Faixa etária</label>
@@ -804,7 +893,7 @@ details.audit-details pre{
         </div>
         <div class="divider"></div>
         <div style="display:flex;flex-direction:column;gap:9px">
-          <label class="checkbox-row"><input type="checkbox" id="waAgruparGrad" checked> Agrupar lista por graduação</label>
+          <label class="checkbox-row"><input type="checkbox" id="waAgruparGrad" checked> Agrupar lista por corda</label>
           <label class="checkbox-row"><input type="checkbox" id="waApenasPendentes"> Mostrar apenas pendentes</label>
           <label class="checkbox-row"><input type="checkbox" id="waIncluirSemPart" checked> Incluir alunos "Sem participação"</label>
           <label class="checkbox-row"><input type="checkbox" id="waIncluirResumo" checked> Incluir resumo de totais (pagos/pendentes/arrecadado)</label>
@@ -926,8 +1015,8 @@ details.audit-details pre{
               <input id="cfgPix" type="text" maxlength="120" placeholder="CPF, e-mail, telefone ou chave aleatória">
             </div>
             <div class="field span-2">
-              <label for="cfgGraduacoes">Grupos de graduação (um por linha)</label>
-              <textarea id="cfgGraduacoes" rows="4" placeholder="Iniciante&#10;Intermediário&#10;Avançado"></textarea>
+              <label for="cfgGraduacoes">Sequência de cordas (uma por linha)</label>
+              <textarea id="cfgGraduacoes" rows="4" placeholder="Crua&#10;Crua e amarela&#10;Amarela&#10;Amarela e laranja&#10;Laranja&#10;Laranja e azul&#10;Azul&#10;Azul e verde&#10;Verde&#10;Verde e roxa&#10;Roxa&#10;Roxa e marrom&#10;Marrom&#10;Marrom e vermelha&#10;Vermelha&#10;Vermelha e branca&#10;Branca"></textarea>
               <span class="hint">Ex.: Branca, Amarela, Verde, Azul... ou turmas/níveis do seu grupo.</span>
             </div>
             <div class="field span-2">
@@ -1043,7 +1132,7 @@ details.audit-details pre{
             <input id="alunoNome" type="text" maxlength="100" placeholder="Ex.: Maria Silva" required>
           </div>
           <div class="field">
-            <label for="alunoGraduacao">Grupo de graduação</label>
+            <label for="alunoGraduacao">Corda</label>
             <select id="alunoGraduacao"></select>
           </div>
           <div class="field">
@@ -1153,7 +1242,15 @@ details.audit-details pre{
   const KEY_CLOUD = 'controle_contribuicao_cloud_cfg';
   const MAX_AUDITORIA = 2000;
 
-  const DEFAULT_GRADUACOES = ['Iniciante', 'Intermediário', 'Avançado'];
+  const DEFAULT_GRADUACOES = [
+    'Crua', 'Crua e amarela', 'Amarela', 'Amarela e laranja', 'Laranja', 'Laranja e azul',
+    'Azul', 'Azul e verde', 'Verde', 'Verde e roxa', 'Roxa', 'Roxa e marrom',
+    'Marrom', 'Marrom e vermelha', 'Vermelha', 'Vermelha e branca', 'Branca'
+  ];
+  const LEGACY_DEFAULT_GRADUACOES = [
+    ['Iniciante', 'Intermediário', 'Avançado'],
+    ['Branca', 'Amarela', 'Laranja', 'Azul', 'Verde', 'Roxa', 'Marrom', 'Vermelha']
+  ];
   const DEFAULT_FAIXAS = [
     { nome: 'Infantil', min: 0, max: 11 },
     { nome: 'Juvenil', min: 12, max: 17 },
@@ -1202,6 +1299,13 @@ details.audit-details pre{
     faixasEtarias: DEFAULT_FAIXAS.map(f => ({ ...f })),
     ultimoBackupEm: null
   };
+
+  function isLegacyDefaultGraduacoes(graduacoes) {
+    return Array.isArray(graduacoes) && LEGACY_DEFAULT_GRADUACOES.some(legacy =>
+      graduacoes.length === legacy.length &&
+      graduacoes.every((nome, index) => nome === legacy[index])
+    );
+  }
 
   // --- Helpers ---
   const $ = id => document.getElementById(id);
@@ -1451,6 +1555,9 @@ details.audit-details pre{
       dbObj.config.graduacoes = Array.isArray(dbObj.config.graduacoes) && dbObj.config.graduacoes.length
         ? dbObj.config.graduacoes.map(s => String(s).trim()).filter(Boolean)
         : [...DEFAULT_GRADUACOES];
+      if (isLegacyDefaultGraduacoes(dbObj.config.graduacoes)) {
+        dbObj.config.graduacoes = [...DEFAULT_GRADUACOES];
+      }
       dbObj.config.faixasEtarias = Array.isArray(dbObj.config.faixasEtarias) && dbObj.config.faixasEtarias.length
         ? dbObj.config.faixasEtarias.map(f => ({ nome: String(f.nome || '').trim(), min: Number(f.min) || 0, max: Number(f.max) || 120 })).filter(f => f.nome)
         : DEFAULT_FAIXAS.map(f => ({ ...f }));
@@ -1938,11 +2045,11 @@ details.audit-details pre{
       }).join('')}</div>${r.pendentes.length > 8 ? `<div class="small" style="margin-top:8px;text-align:right">Mostrando 8 de ${r.pendentes.length} pendentes.</div>` : ''}`;
     }
 
-    // Breakdown by graduation & age bracket
+    // Breakdown by cord & age bracket
     const gradMap = new Map();
     const faixaMap = new Map();
     for (const a of idx.ativos) {
-      const gKey = a.graduacao || 'Sem graduação';
+      const gKey = a.graduacao || 'Sem corda definida';
       const fKey = getFaixaEtaria(a.dataNascimento) || 'Idade não informada';
       const p = idx.pagByAlunoMes.get(`${a.id}|${state.mesSelecionado}`);
       const paidVal = p ? Number(p.valor || 0) : 0;
@@ -1994,23 +2101,32 @@ details.audit-details pre{
   }
 
   function syncGroupFilterOptions() {
-    const grads = [...new Set([...getGraduacoesConfig(), ...db.alunos.map(a => a.graduacao).filter(Boolean)])];
+    const configuredGrads = getGraduacoesConfig();
+    const existingGrads = [...new Set(db.alunos.map(a => a.graduacao).filter(Boolean))];
+    const legacyGrads = existingGrads.filter(g => !configuredGrads.includes(g));
     const faixas = getFaixasConfig().map(f => f.nome);
 
-    const fillSel = (id, firstLabel, items, allowUnsetLabel = null) => {
+    const fillSel = (id, firstLabel, items, allowUnsetLabel = null, legacyItems = []) => {
       const el = $(id);
       if (!el) return;
       const cur = el.value;
       let html = `<option value="">${esc(firstLabel)}</option>`;
+      html += '<optgroup label="Cores das cordas">';
       html += items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      html += '</optgroup>';
+      if (legacyItems.length) {
+        html += '<optgroup label="Graduações já cadastradas">';
+        html += legacyItems.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        html += '</optgroup>';
+      }
       if (allowUnsetLabel) html += `<option value="__sem__">${esc(allowUnsetLabel)}</option>`;
       el.innerHTML = html;
       if ([...el.options].some(o => o.value === cur)) el.value = cur;
     };
 
-    fillSel('alunoGradFiltro', 'Todas as graduações', grads, 'Sem graduação');
+    fillSel('alunoGradFiltro', 'Todas as cordas', configuredGrads, 'Sem corda definida', legacyGrads);
     fillSel('alunoFaixaFiltro', 'Todas as faixas', faixas, 'Não informada');
-    fillSel('waGradFiltro', 'Todas as graduações', grads, 'Sem graduação');
+    fillSel('waGradFiltro', 'Todas as cordas', configuredGrads, 'Sem corda definida', legacyGrads);
     fillSel('waFaixaFiltro', 'Todas as faixas', faixas, 'Não informada');
   }
 
@@ -2128,7 +2244,7 @@ details.audit-details pre{
     }).join('');
 
     $('listaAlunos').innerHTML = `<div class="table-responsive"><table>
-      <thead><tr><th>Aluno</th><th>Graduação / Idade</th><th>Cadastro</th><th>${esc(mesLabel(mes, true))}</th><th>Último pago</th><th>Ações</th></tr></thead>
+      <thead><tr><th>Aluno</th><th>Corda / Idade</th><th>Cadastro</th><th>${esc(mesLabel(mes, true))}</th><th>Último pago</th><th>Ações</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <div class="small" style="margin-top:8px">Exibindo ${list.length} de ${db.alunos.length} aluno(s).</div>`;
@@ -2299,7 +2415,7 @@ details.audit-details pre{
     const pctGrupo = ativos.length > 0 ? Math.round((pagosCount / ativos.length) * 100) : 0;
 
     const filtroLabels = [];
-    if (gradF) filtroLabels.push(gradF === '__sem__' ? 'Sem graduação' : gradF);
+    if (gradF) filtroLabels.push(gradF === '__sem__' ? 'Sem corda definida' : gradF);
     if (faixaF) filtroLabels.push(faixaF === '__sem__' ? 'Idade não informada' : faixaF);
 
     const lines = [];
@@ -2337,12 +2453,12 @@ details.audit-details pre{
         const order = getGraduacoesConfig();
         const buckets = new Map();
         for (const a of listaAtivosExibir) {
-          const k = a.graduacao || 'Sem graduação';
+          const k = a.graduacao || 'Sem corda definida';
           if (!buckets.has(k)) buckets.set(k, { ativos: [], semPart: [] });
           buckets.get(k).ativos.push(a);
         }
         for (const a of listaSemPartExibir) {
-          const k = a.graduacao || 'Sem graduação';
+          const k = a.graduacao || 'Sem corda definida';
           if (!buckets.has(k)) buckets.set(k, { ativos: [], semPart: [] });
           buckets.get(k).semPart.push(a);
         }
@@ -2499,7 +2615,7 @@ details.audit-details pre{
     const a = id ? idx.alunosById.get(id) : null;
     const gradSel = $('alunoGraduacao');
     const grads = [...new Set([...getGraduacoesConfig(), ...(a && a.graduacao ? [a.graduacao] : [])])];
-    gradSel.innerHTML = '<option value="">Sem graduação definida</option>' +
+    gradSel.innerHTML = '<option value="">Sem corda definida</option>' +
       grads.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
 
     $('modalAlunoTitulo').textContent = a ? `Editar aluno` : 'Novo aluno';
@@ -2569,7 +2685,7 @@ details.audit-details pre{
     } else {
       const novo = normalizeAluno({ ...payload, id: uid(), criadoEm: now, atualizadoEm: now });
       db.alunos.push(novo);
-      logAudit('CADASTRO', 'aluno', novo.id, `Aluno "${novo.nome}" cadastrado (${novo.graduacao || 'sem graduação'} · ${STATUS_META[novo.status].label}).`, { depois: payload });
+      logAudit('CADASTRO', 'aluno', novo.id, `Aluno "${novo.nome}" cadastrado (${novo.graduacao || 'sem corda definida'} · ${STATUS_META[novo.status].label}).`, { depois: payload });
       closeModal('modalAluno');
       commit();
       cloudUpsertAluno(novo);
@@ -2822,7 +2938,7 @@ details.audit-details pre{
     $('modalExtratoBody').innerHTML = `
       <div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div class="stat-box"><span>Status</span><b><span class="badge ${sm.cls}">${esc(sm.label)}</span></b></div>
-        <div class="stat-box"><span>Graduação</span><b style="font-size:15px">${esc(a.graduacao || '—')}</b></div>
+        <div class="stat-box"><span>Corda</span><b style="font-size:15px">${esc(a.graduacao || '—')}</b></div>
         <div class="stat-box"><span>Idade / Faixa</span><b style="font-size:15px">${idadeExt !== null ? `${idadeExt}a (${esc(faixaExt || '')})` : '—'}</b></div>
         <div class="stat-box"><span>Total pago (${pags.length}x)</span><b>${money(totalPago)}</b></div>
       </div>
@@ -2902,7 +3018,7 @@ details.audit-details pre{
     db.config.graduacoes = parseGraduacoesText($('cfgGraduacoes').value);
     db.config.faixasEtarias = parseFaixasText($('cfgFaixas').value);
     $('waValor').value = String(valor).replace('.', ',');
-    logAudit('CONFIG_ATUALIZADA', 'config', 'config', `Configurações atualizadas (valor padrão: ${money(valor)}, acerto: ${diaIni}–${diaFim}, ${db.config.graduacoes.length} graduações).`, { antes, depois: db.config });
+    logAudit('CONFIG_ATUALIZADA', 'config', 'config', `Configurações atualizadas (valor padrão: ${money(valor)}, acerto: ${diaIni}–${diaFim}, ${db.config.graduacoes.length} cordas).`, { antes, depois: db.config });
     commit();
     cloudUpsertConfig();
     showToast('Configurações salvas!', 'ok');
@@ -3003,7 +3119,7 @@ details.audit-details pre{
         a.obs, formatDateTimeBR(a.criadoEm)
       ];
     });
-    exportCsv(`alunos-${mes}.csv`, ['Nome', 'Graduação', 'Nascimento', 'Idade', 'Faixa Etária', 'Telefone', 'Status', 'Valor Mensal', `Status ${mes}`, 'Último Mês Pago', 'Observação', 'Cadastrado em'], rows);
+    exportCsv(`alunos-${mes}.csv`, ['Nome', 'Corda', 'Nascimento', 'Idade', 'Faixa Etária', 'Telefone', 'Status', 'Valor Mensal', `Status ${mes}`, 'Último Mês Pago', 'Observação', 'Cadastrado em'], rows);
     showToast('CSV de alunos exportado!', 'ok');
   }
 
@@ -3041,12 +3157,12 @@ details.audit-details pre{
     const now = new Date().toISOString();
 
     const nomes = [
-      { nome: 'Ana Clara Souza', graduacao: 'Avançado', dataNascimento: '1994-03-14', telefone: '(11) 98888-1111', status: 'ativo', obs: 'Turma noite' },
-      { nome: 'Bruno Henrique Lima', graduacao: 'Intermediário', dataNascimento: '2001-08-22', telefone: '(11) 97777-2222', status: 'ativo', obs: '' },
-      { nome: 'Camila Ferreira', graduacao: 'Iniciante', dataNascimento: '2012-05-09', telefone: '(11) 96666-3333', status: 'ativo', obs: '' },
-      { nome: 'Diego Oliveira', graduacao: 'Avançado', dataNascimento: '1981-11-30', telefone: '(11) 95555-4444', status: 'ativo', obs: 'Paga dia 12' },
-      { nome: 'Eduarda Santos', graduacao: 'Iniciante', dataNascimento: '2017-01-20', telefone: '(11) 94444-5555', status: 'ativo', obs: '' },
-      { nome: 'Felipe Martins', graduacao: 'Intermediário', dataNascimento: '1998-06-11', telefone: '', status: 'sem_participacao', obs: 'Afastado este mês' }
+      { nome: 'Ana Clara Souza', graduacao: 'Verde', dataNascimento: '1994-03-14', telefone: '(11) 98888-1111', status: 'ativo', obs: 'Turma noite' },
+      { nome: 'Bruno Henrique Lima', graduacao: 'Amarela', dataNascimento: '2001-08-22', telefone: '(11) 97777-2222', status: 'ativo', obs: '' },
+      { nome: 'Camila Ferreira', graduacao: 'Branca', dataNascimento: '2012-05-09', telefone: '(11) 96666-3333', status: 'ativo', obs: '' },
+      { nome: 'Diego Oliveira', graduacao: 'Verde', dataNascimento: '1981-11-30', telefone: '(11) 95555-4444', status: 'ativo', obs: 'Paga dia 12' },
+      { nome: 'Eduarda Santos', graduacao: 'Branca', dataNascimento: '2017-01-20', telefone: '(11) 94444-5555', status: 'ativo', obs: '' },
+      { nome: 'Felipe Martins', graduacao: 'Amarela', dataNascimento: '1998-06-11', telefone: '', status: 'sem_participacao', obs: 'Afastado este mês' }
     ];
 
     const created = nomes.map(n => normalizeAluno({ ...n, id: uid(), criadoEm: `${m2}-01T12:00:00.000Z`, atualizadoEm: now }));
@@ -3199,7 +3315,9 @@ details.audit-details pre{
       diaFimAcerto: Number(c.diaFimAcerto ?? db.config.diaFimAcerto),
       chavePix: c.chavePix || '',
       responsavel: c.responsavel || '',
-      graduacoes: Array.isArray(c.graduacoes) && c.graduacoes.length ? c.graduacoes : db.config.graduacoes,
+      graduacoes: Array.isArray(c.graduacoes) && c.graduacoes.length
+        ? (isLegacyDefaultGraduacoes(c.graduacoes) ? [...DEFAULT_GRADUACOES] : c.graduacoes)
+        : db.config.graduacoes,
       faixasEtarias: Array.isArray(c.faixasEtarias) && c.faixasEtarias.length ? c.faixasEtarias : db.config.faixasEtarias
     };
   }
